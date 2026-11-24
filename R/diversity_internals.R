@@ -204,12 +204,18 @@
 ## Not exported. .one_pop_record_stats() for every population, returned as
 ## records x populations matrices (Ho, Hs, Hp, Ar, Pr, n_present).
 ## `zero_low_n_counts = TRUE` sets a population's counts to zero wherever it
-## has fewer than `min_n` genotyped individuals BEFORE rarefying. The
-## boot = "individuals"/"both" bootstrap has always done this; the point
-## estimate has not. The two differ only for privAr, and only at a record
-## where one population is below min_n yet still has >= g gene copies (there,
-## the point estimate keeps the other populations' privAr and the individual
-## bootstrap does not).
+## has fewer than `min_n` genotyped individuals BEFORE rarefying; the
+## boot = "individuals"/"both" bootstrap does this.
+##
+## WHY privAr IS LEFT OUT AT A RECORD WHERE ANY POPULATION IS BELOW min_n.
+## The rarefied private alleles of every population are added up over ONE
+## shared set of records (privAr_n), so that their totals compare like with
+## like. A population below min_n has no privAr of its own there. If the
+## others kept theirs, they would be added up over more records than it:
+## with g = 8 and min_n = 5, a population with 4 individuals typed at a third
+## of the records got a total over 200 records while the others got one over
+## 300. So privAr is NA for every population at such a record, with or
+## without zero_low_n_counts (which then gives the same records).
 .record_stats <- function(counts, n_typed, n_het, min_n, g, zero_low_n_counts = FALSE) {
   pop_names <- names(counts)
   if (zero_low_n_counts) {
@@ -223,8 +229,10 @@
     matrix(vapply(per_pop, `[[`, numeric(nrow(n_typed)), name),
            ncol = length(counts), dimnames = list(NULL, pop_names))
   }
+  Pr <- as_matrix("Pr")
+  Pr[rowSums(n_typed < min_n) > 0, ] <- NA_real_
   list(Ho = as_matrix("Ho"), Hs = as_matrix("Hs"), Hp = as_matrix("Hp"),
-       Ar = as_matrix("Ar"), Pr = as_matrix("Pr"), n_present = as_matrix("n_present"))
+       Ar = as_matrix("Ar"), Pr = Pr, n_present = as_matrix("n_present"))
 }
 
 ## ---------------------------------------------------------------------------

@@ -11,7 +11,8 @@
 #' * [diversity_table()]: the SNP and haplotype results as one table for a
 #'   manuscript, with a caption.
 #' * [differentiation_stats()]: Weir & Cockerham FST, Jost's D and Weir &
-#'   Goudet's beta.
+#'   Goudet's beta. [write_pairwise_table()] writes the pairwise values as a
+#'   square table for a paper.
 #' * [isolation_by_distance()]: do populations farther apart differ more? A
 #'   Mantel test of pairwise FST or D against distance, with distances read by
 #'   [read_distances()].

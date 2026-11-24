@@ -357,7 +357,8 @@
 #'     \item{pairwise_fst, pairwise_beta, pairwise_D}{The pairwise point
 #'       estimates as symmetric matrices (`NA` on the diagonal).
 #'       `pairwise_beta` is `NULL` when hierfstat is not installed or
-#'       `beta = FALSE`.}
+#'       `beta = FALSE`. [write_pairwise_table()] writes them to a file as a
+#'       square table.}
 #'     \item{settings}{The settings of this run.}
 #'   }
 #'   Values are stored at full precision. With `outdir`, `global` and
@@ -373,6 +374,8 @@
 #' checked how often their 95% intervals hold the true value, so the summary
 #' says so. The other uncertainty columns (`_lo`, `_hi`) are in `global` and
 #' `pairwise`, for a supplement. On a haplotype VCF report D (or beta) with FST.
+#' For the common square layout (population names across the top and down the
+#' side, one half filled), use [write_pairwise_table()].
 #' @examples
 #' vcf    <- system.file("extdata", "small.haps.vcf", package = "RADdiversity")
 #' popmap <- system.file("extdata", "small_popmap.tsv", package = "RADdiversity")
@@ -892,4 +895,122 @@ print.summary.raddiv_differentiation <- function(x, ...) {
   if (length(st$files)) cat("\nWrote ", paste(st$files, collapse = " and "), "\n", sep = "")
   cat("\n")
   invisible(NULL)
+}
+
+## ---------------------------------------------------------------------------
+## Writing a pairwise matrix
+## ---------------------------------------------------------------------------
+
+#' Write pairwise FST, D or beta as a square table
+#'
+#' Writes the pairwise FST (or Jost's D, or Weir & Goudet's beta) from
+#' [differentiation_stats()] to a file, as the square table most papers show:
+#' population names across the top and down the side, one value per pair.
+#' Open the file in a spreadsheet, or read it back into R.
+#'
+#' @details
+#' **What the file looks like.** With `triangle = "lower"` (the default) and
+#' three populations, a CSV file reads:
+#'
+#' ```
+#' ,site1,site2,site3
+#' site1,,,
+#' site2,0.0123,,
+#' site3,0.0456,0.0210,
+#' ```
+#'
+#' The first row and the first column hold the population names, in popmap
+#' order. Each value sits where one population's row meets the other's column.
+#' The FST of site2 and site3 is the same as that of site3 and site2, so one
+#' half of the table is enough. `triangle = "lower"` fills the cells below the
+#' diagonal, `"upper"` the cells above it, and `"both"` fills both halves. The
+#' diagonal (a population against itself) is always blank. A pair with no
+#' estimate is written as `NA`, so it is not mistaken for a blank cell.
+#'
+#' **Estimates only.** The file holds point estimates. Their standard errors
+#' and bootstrap intervals are in `x$pairwise`, and `summary(x)$tables$results`
+#' gives FST and D as `estimate (SE)`.
+#'
+#' **Negative values.** FST and D can be slightly below 0 when two populations
+#' do not differ. This is sampling noise around 0, and it means no detectable
+#' differentiation. The value is written as it is: replacing it with 0 would
+#' make averages of FST or D too high.
+#'
+#' **Reading the file back.** `read.csv(path, row.names = 1, check.names =
+#' FALSE)` (or `read.delim()` for a tab-separated file) gives a data frame with
+#' the population names as row and column names. [isolation_by_distance()]
+#' accepts it as `genetic`, with one half blank.
+#'
+#' @param x The result of [differentiation_stats()].
+#' @param path Output file. A name ending in `.csv` writes a CSV file (columns
+#'   separated by commas). Any other name, such as `.tsv` or `.txt`, writes a
+#'   tab-separated file. Both open in Excel.
+#' @param stat Which statistic to write: `"FST"` (the default; Weir &
+#'   Cockerham 1984), `"D"` (Jost 2008) or `"beta"` (Weir & Goudet 2017, which
+#'   needs a run with `beta = TRUE` and the hierfstat package).
+#' @param triangle Which half of the table to fill: `"lower"` (the default,
+#'   below the diagonal), `"upper"` (above the diagonal) or `"both"`.
+#' @param digits Decimal places. Default `4`. Every value is written with this
+#'   many (`0.0500`, not `0.05`).
+#' @param verbose Print a line saying what was written. Default `TRUE`.
+#' @return `path`, invisibly.
+#' @seealso [differentiation_stats()] for how the values are computed and what
+#'   to cite, and [isolation_by_distance()], which accepts the table once it
+#'   is read with `read.csv(path, row.names = 1, check.names = FALSE)` (see
+#'   Details).
+#' @examples
+#' vcf    <- system.file("extdata", "ibd_example.snps.vcf.gz", package = "RADdiversity")
+#' popmap <- system.file("extdata", "ibd_example_popmap.tsv", package = "RADdiversity")
+#' dif <- differentiation_stats(vcf, popmap, nboot = 0, beta = FALSE, verbose = FALSE)
+#' out_file <- tempfile(fileext = ".csv")
+#' write_pairwise_table(dif, out_file)                     # FST, below the diagonal
+#' readLines(out_file)
+#' write_pairwise_table(dif, out_file, stat = "D", triangle = "upper")
+#' readLines(out_file)
+#' @export
+write_pairwise_table <- function(x, path, stat = "FST", triangle = "lower", digits = 4,
+                                 verbose = TRUE) {
+  if (!inherits(x, "raddiv_differentiation"))
+    stop("`x` must be the result of differentiation_stats() (got an object of class ",
+         paste(class(x), collapse = "/"), ").", call. = FALSE)
+  .check_string(path, "path")
+  .check_choice(stat, "stat", c("FST", "D", "beta"))
+  .check_choice(triangle, "triangle", c("lower", "upper", "both"))
+  digits <- .check_count(digits, "digits", min = 0, max = 15)
+  .check_flag(verbose, "verbose")
+
+  m <- switch(stat, FST = x$pairwise_fst, D = x$pairwise_D, beta = x$pairwise_beta)
+  if (is.null(m)) {
+    why <- .beta_note(x$settings)
+    stop("No beta to write: ", if (is.null(why)) "this result has no pairwise_beta." else why,
+         " Write stat = \"FST\" or \"D\" instead, or re-run differentiation_stats() with ",
+         "beta = TRUE and hierfstat installed.", call. = FALSE)
+  }
+
+  ## Nothing is quoted, so a name holding the separator, a quote or a line
+  ## break would shift the columns of every row after it.
+  csv <- grepl("\\.csv$", path, ignore.case = TRUE)
+  sep <- if (csv) "," else "\t"
+  pops <- rownames(m)
+  .stop_on_unwritable_names(pops, if (csv) "[,\"\r\n]" else "[\t\"\r\n]",
+                            if (csv) "A CSV file" else "A tab-separated file",
+                            sprintf("cannot hold a %s, a double quote or a line break in a name",
+                                    if (csv) "comma" else "TAB"))
+
+  ## Fixed decimals in every cell. Adding 0 turns the -0 that round() gives a
+  ## tiny negative value into 0, so it prints as 0.0000, not -0.0000.
+  values <- sprintf(paste0("%.", digits, "f"), round(m, digits) + 0)
+  values[is.na(m)] <- "NA"
+  cells <- matrix(values, nrow(m), dimnames = dimnames(m))
+  filled <- switch(triangle, lower = lower.tri(m), upper = upper.tri(m),
+                   both = row(m) != col(m))
+  cells[!filled] <- ""
+  writeLines(c(paste(c("", pops), collapse = sep),
+               paste(pops, apply(cells, 1, paste, collapse = sep), sep = sep)), path)
+
+  half <- switch(triangle, lower = "below the diagonal", upper = "above the diagonal",
+                 both = "both halves")
+  .inform(verbose, sprintf("Wrote %s: pairwise %s for %d populations, %s, %d decimal places",
+                           path, stat, nrow(m), half, digits))
+  invisible(path)
 }

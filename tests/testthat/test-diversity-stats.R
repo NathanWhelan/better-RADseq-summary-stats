@@ -820,3 +820,36 @@ test_that("diversity_table(private = , PA_count = ) picks the kinds and the coun
   expect_identical(private_cols(snps, old_haps, private = "snps", PA_count = "absolute"),
                    "absolute private SNPs (no SE)")
 })
+
+test_that("rarefied private alleles are added up over the same loci in every population", {
+  ## Population B has only 4 individuals typed at the first 100 of 300
+  ## records: below min_n = 5, but still 8 gene copies, as many as g. Those
+  ## records must leave out EVERY population's private alleles, not only B's,
+  ## so that privAr_n is one shared set of loci, as the docs say.
+  set.seed(3)
+  n_rec <- 300
+  p <- stats::runif(n_rec, 0.1, 0.9)
+  a <- sim_genotypes(p, 10)
+  b <- sim_genotypes(p, 10)
+  A1 <- cbind(a$A1, b$A1)
+  A2 <- cbind(a$A2, b$A2)
+  colnames(A1) <- colnames(A2) <- c(paste0("A", 1:10), paste0("B", 1:10))
+  A1[1:100, 15:20] <- NA
+  A2[1:100, 15:20] <- NA
+  H <- sim_H(A1, A2)
+  pops <- list(A = paste0("A", 1:10), B = paste0("B", 1:10))
+  res <- suppressWarnings(diversity_stats(H, pops, g = 8, nboot = 0, min_n = 5,
+                                          stem = "shared", verbose = FALSE))
+  expect_identical(res$richness$privAr_n, c(200L, 200L))
+  expect_equal(res$richness$priv_total, res$richness$privAr * 200)
+  ## The point estimate now leaves out the same records as the bootstrap over
+  ## individuals, which empties a population's counts below min_n.
+  n_typed <- RADdiversity:::.typed_by_pop(H, pops)
+  counts <- RADdiversity:::.pop_counts(H, pops)
+  n_het <- RADdiversity:::.het_by_pop(H, pops, seq_len(n_rec))
+  kept <- RADdiversity:::.record_stats(counts, n_typed, n_het, min_n = 5, g = 8)
+  emptied <- RADdiversity:::.record_stats(counts, n_typed, n_het, min_n = 5, g = 8,
+                                          zero_low_n_counts = TRUE)
+  expect_identical(is.na(kept$Pr), is.na(emptied$Pr))
+  expect_equal(kept$Pr, emptied$Pr)
+})

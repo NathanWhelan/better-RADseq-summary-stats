@@ -195,6 +195,15 @@ read_distances <- function(distances, verbose = TRUE) {
 ## form as .distance_file_cells(): the column names become the first row, and
 ## meaningful row names become the first column. Numbers are written with 17
 ## significant digits, so nothing is lost on the way back.
+##
+## WHICH ROW NAMES ARE MEANINGFUL. A matrix's always are: it must have
+## population names as row names. A data frame's are, unless they are row
+## numbers: R numbers every data frame's rows by itself ("1", "2", ...), and
+## keeps the old numbers when rows are reordered or left out ("3", "1").
+## Sites can really be named "1", "2", "3", though, so row names that are the
+## same set as the column names (a square table) are always kept. (Before,
+## a matrix of sites numbered 1 to n lost its names and failed to read, and
+## so did a list of pairs with its rows reordered.)
 .distance_table_cells <- function(x) {
   as_text <- function(v) if (is.numeric(v)) ifelse(is.na(v), NA_character_, sprintf("%.17g", v))
                          else trimws(as.character(v))
@@ -202,10 +211,13 @@ read_distances <- function(distances, verbose = TRUE) {
     if (is.null(rownames(x)) || is.null(colnames(x)))
       stop("A distance matrix needs population names as its row and column names.", call. = FALSE)
     x <- as.data.frame(x, stringsAsFactors = FALSE, check.names = FALSE)
+    has_row_names <- TRUE
+  } else {
+    has_row_names <- setequal(rownames(x), names(x)) ||
+      !all(grepl("^[0-9]+$", rownames(x)))
   }
   body <- vapply(x, as_text, character(nrow(x)))
   if (!is.matrix(body)) body <- matrix(body, nrow = nrow(x))
-  has_row_names <- !identical(rownames(x), as.character(seq_len(nrow(x))))
   if (has_row_names) rbind(c(NA_character_, names(x)), cbind(rownames(x), body))
   else rbind(names(x), body)
 }
@@ -657,7 +669,9 @@ isolation_by_distance <- function(genetic, distances, habitat, stat = "FST", met
   if (nrow(genetic) != ncol(genetic) || is.null(rownames(genetic)) || is.null(colnames(genetic)) ||
       !identical(sort(rownames(genetic)), sort(colnames(genetic))) || anyDuplicated(rownames(genetic)))
     stop("`genetic` must be a square matrix with the same population names as its row and ",
-         "column names.", call. = FALSE)
+         "column names. If you read it from a file with read.csv(), add check.names = FALSE: ",
+         "otherwise read.csv() changes column names such as \"1\" to \"X1\" and \"site-1\" ",
+         "to \"site.1\".", call. = FALSE)
   genetic <- genetic[, rownames(genetic), drop = FALSE]
   off <- row(genetic) != col(genetic)
   asym <- off & !is.na(genetic) & !is.na(t(genetic)) & abs(genetic - t(genetic)) > 1e-8

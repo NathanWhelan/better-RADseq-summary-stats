@@ -112,6 +112,22 @@ test_that("results do not depend on chunk size, and .gz input works", {
   expect_equal(big$pi$sites[1], 300L)
 })
 
+test_that("grouping by position stops on a VCF that is not sorted by position", {
+  ## The record at POS 10 comes after POS 5000 on the same CHROM: grouping in
+  ## file order would put it in the locus that starts at 5000.
+  gts <- c("0/0", "0/1", "1/1", "0/1")
+  vcf <- write_tmp(c(hdr4, site("1", 5000, gts), site("1", 10, gts), site("1", 20000, gts)))
+  for (chunk in c(1e5, 1)) {
+    expect_error(suppressMessages(pi_allsites(vcf, pm4, locus_from = "window", nboot = 0,
+                                              chunk_lines = chunk)),
+                 "not sorted by position: on CHROM 1, POS 10 comes after POS 5000")
+  }
+  ## A new CHROM may start at a lower position.
+  sorted <- write_tmp(c(hdr4, site("1", 5000, gts), site("2", 10, gts), site("2", 20000, gts)))
+  res <- suppressMessages(pi_allsites(sorted, pm4, locus_from = "window", nboot = 0))
+  expect_equal(res$settings$n_loci, 3L)
+})
+
 test_that("every table keeps the popmap's population order, not alphabetical order", {
   ## popB first in the popmap: a table ordered alphabetically would come back
   ## popA, popB, and a reader (or a merge by row position) would line the wrong

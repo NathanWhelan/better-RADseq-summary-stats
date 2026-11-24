@@ -163,9 +163,11 @@
 #'       default), also `_se_ind` and `_se_combined` for Ho, He and FIS.}
 #'     \item{richness}{Per population: `Ar`; `priv_total`, the rarefied
 #'       private alleles (the expected number of private alleles in `g` gene
-#'       copies at each locus, added up over the `privAr_n` loci typed at `g`
-#'       copies in every population; this is the number summaries and tables
-#'       report by default); and `privAr`, the same per locus. Each has `_se`,
+#'       copies at each locus, added up over the `privAr_n` loci where every
+#'       population has at least `min_n` individuals and `g` gene copies
+#'       typed, the same loci for every population; this is the number
+#'       summaries and tables report by default); and `privAr`, the same per
+#'       locus. Each has `_se`,
 #'       `_lo` and `_hi`; `priv_total`'s are `privAr`'s times `privAr_n`.
 #'       `Ar_n` and `privAr_n` count the loci each rests on. `priv_absolute`
 #'       is the absolute count: alleles no individual of another population
@@ -267,7 +269,7 @@
 #'   (Rochette et al. 2019): on a SNP VCF it should equal Stacks' `Private`
 #'   column. It counts every record in the VCF, whatever `min_n` and
 #'   `complete_case` are, just as Stacks does. It grows with sample size, so
-#'   it favours the populations with more individuals typed.
+#'   it favors the populations with more individuals typed.
 #'
 #' **Why the rarefied count is often higher.** Say population A carries an
 #' allele, and population B carries it in 1 of its 36 gene copies. Stacks sees

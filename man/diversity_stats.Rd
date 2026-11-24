@@ -172,9 +172,11 @@ bootstrap interval (\verb{_lo}, \verb{_hi}). With \code{se_individuals = TRUE} (
 default), also \verb{_se_ind} and \verb{_se_combined} for Ho, He and FIS.}
 \item{richness}{Per population: \code{Ar}; \code{priv_total}, the rarefied
 private alleles (the expected number of private alleles in \code{g} gene
-copies at each locus, added up over the \code{privAr_n} loci typed at \code{g}
-copies in every population; this is the number summaries and tables
-report by default); and \code{privAr}, the same per locus. Each has \verb{_se},
+copies at each locus, added up over the \code{privAr_n} loci where every
+population has at least \code{min_n} individuals and \code{g} gene copies
+typed, the same loci for every population; this is the number
+summaries and tables report by default); and \code{privAr}, the same per
+locus. Each has \verb{_se},
 \verb{_lo} and \verb{_hi}; \code{priv_total}'s are \code{privAr}'s times \code{privAr_n}.
 \code{Ar_n} and \code{privAr_n} count the loci each rests on. \code{priv_absolute}
 is the absolute count: alleles no individual of another population
@@ -312,7 +314,7 @@ population carries, counting every individual. This is Stacks' rule
 (Rochette et al. 2019): on a SNP VCF it should equal Stacks' \code{Private}
 column. It counts every record in the VCF, whatever \code{min_n} and
 \code{complete_case} are, just as Stacks does. It grows with sample size, so
-it favours the populations with more individuals typed.
+it favors the populations with more individuals typed.
 }
 
 \strong{Why the rarefied count is often higher.} Say population A carries an

@@ -84,7 +84,8 @@ records typed in both of its populations.}
 \item{pairwise_fst, pairwise_beta, pairwise_D}{The pairwise point
 estimates as symmetric matrices (\code{NA} on the diagonal).
 \code{pairwise_beta} is \code{NULL} when hierfstat is not installed or
-\code{beta = FALSE}.}
+\code{beta = FALSE}. \code{\link[=write_pairwise_table]{write_pairwise_table()}} writes them to a file as a
+square table.}
 \item{settings}{The settings of this run.}
 }
 Values are stored at full precision. With \code{outdir}, \code{global} and
@@ -176,6 +177,8 @@ are jackknifes over RAD loci; they count RAD loci only, and no simulation has
 checked how often their 95\% intervals hold the true value, so the summary
 says so. The other uncertainty columns (\verb{_lo}, \verb{_hi}) are in \code{global} and
 \code{pairwise}, for a supplement. On a haplotype VCF report D (or beta) with FST.
+For the common square layout (population names across the top and down the
+side, one half filled), use \code{\link[=write_pairwise_table]{write_pairwise_table()}}.
 }
 
 \examples{

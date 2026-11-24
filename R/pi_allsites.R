@@ -54,14 +54,30 @@
 ###############################################################################
 
 ## Not exported. Streaming form of read_stacks_vcf()'s "window" rule: records
-## are taken in file order (VCFs are sorted by position) and a record starts
-## a new locus when its CHROM differs from the previous record's or it lies
-## more than `window_bp` beyond it. `state` carries the last record of the
-## previous chunk, so the answer does not depend on where chunks break.
+## are taken in file order and a record starts a new locus when its CHROM
+## differs from the previous record's or it lies more than `window_bp` beyond
+## it. `state` carries the last record of the previous chunk, so the answer
+## does not depend on where chunks break.
+##
+## This needs the file sorted by position within each CHROM. read_stacks_vcf()
+## sorts before grouping, but a file read in chunks cannot be sorted, and a
+## record far BEHIND the previous one would silently join its locus (wrong
+## RAD loci, so wrong SEs and n_loci). So a position that goes down within a
+## CHROM stops the function.
 .window_stream <- function(chrom, pos, window_bp, state) {
   n <- length(chrom)
   previous_chrom <- c(state$chrom, chrom[-n])
   previous_pos <- c(state$pos, pos[-n])
+  backward <- !is.na(previous_chrom) & chrom == previous_chrom & pos < previous_pos
+  if (any(backward)) {
+    i <- which(backward)[1]
+    stop(sprintf(paste("The VCF is not sorted by position: on CHROM %s, POS %s comes after",
+                       "POS %s. Grouping sites into RAD loci by position needs a sorted",
+                       "file. Sort it first (for example with bcftools sort), or use",
+                       "locus_from = \"ID\" if every record has a locus ID."),
+                 chrom[i], format(pos[i], scientific = FALSE, trim = TRUE),
+                 format(previous_pos[i], scientific = FALSE, trim = TRUE)), call. = FALSE)
+  }
   starts_locus <- is.na(previous_chrom) | chrom != previous_chrom |
     pos - previous_pos > window_bp
   start_labels <- c(state$label,

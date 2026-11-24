@@ -420,3 +420,123 @@ test_that("print() says why beta is missing", {
   expect_true(any(grepl("more than 99 alleles", capture.output(print(skipped)))))
   expect_false(any(grepl("needs the hierfstat package", capture.output(print(skipped)))))
 })
+
+## ---------------------------------------------------------------------------
+## write_pairwise_table()
+## ---------------------------------------------------------------------------
+
+## Six river sites (inst/extdata): enough populations to tell the halves
+## apart, and the pair site4 - site5 has a negative FST.
+river_dif <- function(beta = FALSE) {
+  ex <- function(f) system.file("extdata", f, package = "RADdiversity")
+  differentiation_stats(ex("ibd_example.snps.vcf.gz"), ex("ibd_example_popmap.tsv"),
+                        nboot = 0, beta = beta, verbose = FALSE)
+}
+## The cells of a written table as text, with population names as row and
+## column names; blank cells are "".
+read_cells <- function(path, sep = ",") {
+  as.matrix(utils::read.table(path, sep = sep, header = TRUE, row.names = 1,
+                              check.names = FALSE, colClasses = "character",
+                              na.strings = character(0), quote = ""))
+}
+
+test_that("write_pairwise_table() fills the half asked for and leaves the rest blank", {
+  dif <- river_dif()
+  m <- dif$pairwise_fst
+  expected <- matrix(sprintf("%.4f", round(m, 4) + 0), nrow(m), dimnames = dimnames(m))
+  halves <- list(lower = lower.tri(m), upper = upper.tri(m), both = row(m) != col(m))
+  for (triangle in names(halves)) {
+    f <- tempfile(fileext = ".csv")
+    expect_identical(write_pairwise_table(dif, f, triangle = triangle, verbose = FALSE), f)
+    cells <- read_cells(f)
+    expect_identical(dimnames(cells), dimnames(m))          # names in popmap order
+    filled <- halves[[triangle]]
+    expect_identical(cells[filled], expected[filled])
+    expect_true(all(cells[!filled] == ""))
+    expect_true(all(diag(cells) == ""))
+  }
+  expect_message(write_pairwise_table(dif, tempfile(fileext = ".csv")),
+                 "pairwise FST for 6 populations, below the diagonal, 4 decimal places")
+})
+
+test_that("write_pairwise_table() writes D or beta with stat, and says why beta is missing", {
+  dif <- river_dif()
+  f <- tempfile(fileext = ".csv")
+  write_pairwise_table(dif, f, stat = "D", verbose = FALSE)
+  lower <- lower.tri(dif$pairwise_D)
+  expect_identical(read_cells(f)[lower], sprintf("%.4f", round(dif$pairwise_D, 4) + 0)[lower])
+  expect_error(write_pairwise_table(dif, f, stat = "beta"), "beta = FALSE")
+  skip_if_not_installed("hierfstat")
+  with_beta <- river_dif(beta = TRUE)
+  write_pairwise_table(with_beta, f, stat = "beta", verbose = FALSE)
+  expect_identical(read_cells(f)[lower],
+                   sprintf("%.4f", round(with_beta$pairwise_beta, 4) + 0)[lower])
+})
+
+test_that("write_pairwise_table() writes commas to a .csv file and TABs to any other", {
+  dif <- river_dif()
+  csv <- tempfile(fileext = ".CSV")
+  write_pairwise_table(dif, csv, verbose = FALSE)
+  expect_identical(readLines(csv)[1], ",site1,site2,site3,site4,site5,site6")
+  for (ext in c(".tsv", ".txt")) {
+    f <- tempfile(fileext = ext)
+    write_pairwise_table(dif, f, verbose = FALSE)
+    expect_identical(readLines(f)[1], "\tsite1\tsite2\tsite3\tsite4\tsite5\tsite6")
+    expect_identical(read_cells(f, sep = "\t"), read_cells(csv))
+  }
+})
+
+test_that("a written table read back with read.csv() gives the same isolation-by-distance result", {
+  dif <- river_dif()
+  km <- system.file("extdata", "ibd_example_distances.csv", package = "RADdiversity")
+  direct <- isolation_by_distance(dif, km, habitat = "1D", verbose = FALSE)
+  for (triangle in c("lower", "upper")) {
+    f <- tempfile(fileext = ".csv")
+    write_pairwise_table(dif, f, triangle = triangle, digits = 15, verbose = FALSE)
+    back <- utils::read.csv(f, row.names = 1, check.names = FALSE)
+    from_file <- isolation_by_distance(back, km, habitat = "1D", verbose = FALSE)
+    expect_equal(from_file$result$mantel_r, direct$result$mantel_r, tolerance = 1e-12)
+    expect_equal(from_file$result$p_value, direct$result$p_value)
+  }
+  ## Without check.names = FALSE, read.csv() renames numbered sites "X1", ...
+  numbered <- dif
+  dimnames(numbered$pairwise_fst) <- list(as.character(1:6), as.character(1:6))
+  f <- tempfile(fileext = ".csv")
+  write_pairwise_table(numbered, f, verbose = FALSE)
+  expect_error(isolation_by_distance(utils::read.csv(f, row.names = 1), km, habitat = "1D",
+                                     verbose = FALSE),
+               "add check.names = FALSE")
+})
+
+test_that("write_pairwise_table() keeps minus signs, never writes -0, and writes NA for a missing pair", {
+  dif <- river_dif()
+  f <- tempfile(fileext = ".csv")
+  write_pairwise_table(dif, f, verbose = FALSE)
+  expect_true(dif$pairwise_fst["site5", "site4"] < 0)
+  expect_match(read_cells(f)["site5", "site4"], "^-0\\.")
+  dif$pairwise_fst["site2", "site1"] <- dif$pairwise_fst["site1", "site2"] <- -1e-6
+  dif$pairwise_fst["site3", "site1"] <- dif$pairwise_fst["site1", "site3"] <- NA
+  write_pairwise_table(dif, f, verbose = FALSE)
+  cells <- read_cells(f)
+  expect_identical(cells["site2", "site1"], "0.0000")
+  expect_identical(cells["site3", "site1"], "NA")
+  expect_identical(cells["site1", "site3"], "")
+  write_pairwise_table(dif, f, digits = 0, verbose = FALSE)
+  expect_identical(read_cells(f)["site6", "site1"], "0")
+})
+
+test_that("write_pairwise_table() stops on mistakes with a message that says what is wrong", {
+  dif <- river_dif()
+  f <- tempfile(fileext = ".csv")
+  expect_error(write_pairwise_table(dif$pairwise_fst, f),
+               "must be the result of differentiation_stats\\(\\) \\(got an object of class matrix")
+  expect_error(write_pairwise_table(dif, f, triangle = "low"), "`triangle` must be one of")
+  expect_error(write_pairwise_table(dif, f, stat = "fst"), "`stat` must be one of")
+  expect_error(write_pairwise_table(dif, f, digits = -1), "`digits` must be a single whole number")
+  expect_error(write_pairwise_table(dif, NA_character_), "`path` must be")
+  named <- dif
+  new_names <- c("site,1", paste0("site", 2:6))
+  dimnames(named$pairwise_fst) <- list(new_names, new_names)
+  expect_error(write_pairwise_table(named, f), "A CSV file cannot hold a comma.*\"site,1\"")
+  expect_silent(write_pairwise_table(named, tempfile(fileext = ".tsv"), verbose = FALSE))
+})

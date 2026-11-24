@@ -19,7 +19,8 @@ per individual, and a test that counts both individuals and RAD loci.
 \item \code{\link[=diversity_table]{diversity_table()}}: the SNP and haplotype results as one table for a
 manuscript, with a caption.
 \item \code{\link[=differentiation_stats]{differentiation_stats()}}: Weir & Cockerham FST, Jost's D and Weir &
-Goudet's beta.
+Goudet's beta. \code{\link[=write_pairwise_table]{write_pairwise_table()}} writes the pairwise values as a
+square table for a paper.
 \item \code{\link[=isolation_by_distance]{isolation_by_distance()}}: do populations farther apart differ more? A
 Mantel test of pairwise FST or D against distance, with distances read by
 \code{\link[=read_distances]{read_distances()}}.

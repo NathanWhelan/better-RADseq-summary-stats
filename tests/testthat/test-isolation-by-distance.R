@@ -98,6 +98,46 @@ test_that("read_distances() takes a matrix, a dist object or a data frame, at fu
   expect_identical(read_distances(thirds, verbose = FALSE), thirds)
 })
 
+test_that("read_distances() keeps sites named 1, 2, 3 in a matrix, dist object or data frame", {
+  ## R numbers the rows of a data frame "1", "2", ... by itself; real site
+  ## names that happen to be the same must not be thrown away.
+  numbered <- km3
+  dimnames(numbered) <- list(c("1", "2", "3"), c("1", "2", "3"))
+  expect_equal(read_distances(numbered, verbose = FALSE), numbered)
+  expect_equal(read_distances(stats::as.dist(numbered), verbose = FALSE), numbered)
+  expect_equal(read_distances(as.data.frame(numbered), verbose = FALSE), numbered)
+  f <- write_lines(c(",1,2,3", "1,0,15,27", "2,,0,12", "3,,,0"))
+  expect_equal(read_distances(utils::read.csv(f, row.names = 1, check.names = FALSE),
+                              verbose = FALSE), numbered)
+  expect_equal(read_distances(utils::read.csv(f, check.names = FALSE), verbose = FALSE),
+               numbered)
+  expect_equal(read_distances(f, verbose = FALSE), numbered)
+  pairs <- data.frame(pop1 = c("1", "1", "2"), pop2 = c("2", "3", "3"), distance = c(15, 27, 12))
+  expect_equal(read_distances(pairs, verbose = FALSE), numbered)
+  ## Reordered rows keep their old numbers ("3", "1", "2") as row names.
+  reordered <- read_distances(pairs[c(3, 1, 2), ], verbose = FALSE)
+  expect_equal(reordered[c("1", "2", "3"), c("1", "2", "3")], numbered)
+})
+
+test_that("isolation_by_distance() gives the same result for sites numbered 1 to 6", {
+  dif <- differentiation_stats(ex("ibd_example.snps.vcf.gz"), ex("ibd_example_popmap.tsv"),
+                               nboot = 0, beta = FALSE, verbose = FALSE)
+  km <- read_distances(ex("ibd_example_distances.csv"), verbose = FALSE)
+  named <- isolation_by_distance(dif$pairwise_fst, km, habitat = "1D", verbose = FALSE)
+  number <- function(m) {
+    m <- m[paste0("site", 1:6), paste0("site", 1:6)]
+    dimnames(m) <- list(as.character(1:6), as.character(1:6))
+    m
+  }
+  numbered <- isolation_by_distance(number(dif$pairwise_fst), number(km), habitat = "1D",
+                                    verbose = FALSE)
+  expect_equal(numbered$result$mantel_r, named$result$mantel_r)
+  expect_equal(numbered$result$p_value, named$result$p_value)
+  expect_equal(isolation_by_distance(number(dif$pairwise_fst), stats::as.dist(number(km)),
+                                     habitat = "1D", verbose = FALSE)$result$mantel_r,
+               named$result$mantel_r)
+})
+
 test_that("read_distances() stops on mistakes with a message that says what is wrong", {
   read <- function(lines) read_distances(write_lines(lines), verbose = FALSE)
   expect_error(read(c(",a,b,c", "a,0,15,27", "b,16,0,12", "c,27,12,0")),

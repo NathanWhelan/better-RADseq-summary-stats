@@ -112,8 +112,9 @@
   diversity_ar_n_columns = c(
     "Ar_n: the loci that went into that population's Ar (it has at least g gene",
     "copies typed there). privAr_n: the loci the rarefied private alleles are",
-    "added up over (EVERY population has at least g typed there), so privAr_n is",
-    "never larger than Ar_n, and can be much smaller when there is missing data.",
+    "added up over (EVERY population has at least min_n individuals and g gene",
+    "copies typed there), so privAr_n is the same for every population, never",
+    "larger than Ar_n, and can be much smaller when there is missing data.",
     "There are %s loci in all."),
 
   ## Under each "one small table per statistic" block of the full report. What

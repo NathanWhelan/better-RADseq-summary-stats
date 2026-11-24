@@ -544,6 +544,19 @@ and a Stacks run with `-p` below their number, the global D can rest on
 a small share of the records; report pairwise D as well. FST uses every
 record typed in at least two populations (`?differentiation_stats`).
 
+**Writing a table for a paper.** `write_pairwise_table()` writes the
+pairwise values as a square table, with population names across the top
+and down the side. `triangle` picks the half to fill: `"lower"` (below the
+diagonal, the default), `"upper"` or `"both"`. `stat = "D"` or `"beta"`
+writes those instead of FST. The file holds estimates only; their
+standard errors are in `summary(dif)`.
+
+```{r}
+fst_file <- tempfile(fileext = ".csv")
+write_pairwise_table(dif, fst_file, verbose = FALSE)
+readLines(fst_file)
+```
+
 ### Isolation by distance
 
 Do populations farther apart differ more? The main example has only two

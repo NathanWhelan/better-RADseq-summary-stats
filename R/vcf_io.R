@@ -747,6 +747,32 @@ read_popmap <- function(path, samples = NULL, verbose = TRUE) {
   if (!is.matrix(vcf$A1) || !is.matrix(vcf$A2) || !identical(dim(vcf$A1), dim(vcf$A2)))
     stop("`vcf$A1` and `vcf$A2` must both be matrices of the same size ",
          "(as read_stacks_vcf() always produces).", call. = FALSE)
+  ## An object changed by hand (H$A1 <- H$A1[keep, ] without the rest) must
+  ## stop here: otherwise records are matched to the wrong locus, or an allele
+  ## number above n_alleles is silently dropped by .allele_counts().
+  by_hand <- paste("This happens when part of the object is changed by hand. Read the VCF",
+                   "again with read_stacks_vcf(), and use the filter_*() functions to",
+                   "remove records, samples or genotypes: they keep every part in step.")
+  n_rec <- nrow(vcf$A1)
+  per_record <- c("locus", "locus_raw", "alleles", "n_alleles")
+  wrong <- per_record[lengths(vcf[per_record]) != n_rec]
+  if (length(wrong))
+    stop("`vcf` is damaged: ", paste0("`", wrong, "`", collapse = ", "), " should have one ",
+         "entry per record (", n_rec, " rows in A1), but ",
+         if (length(wrong) == 1L) "it does" else "they do", " not. ", by_hand, call. = FALSE)
+  if (length(vcf$samples) != ncol(vcf$A1))
+    stop("`vcf` is damaged: `samples` should have one entry per sample (", ncol(vcf$A1),
+         " columns in A1), but has ", length(vcf$samples), ". ", by_hand, call. = FALSE)
+  ## Allele numbers run from 1 to n_alleles at each record (n_alleles recycles
+  ## down each column of A1 and A2, so each record is compared with its own).
+  above <- which(rowSums(vcf$A1 > vcf$n_alleles | vcf$A2 > vcf$n_alleles, na.rm = TRUE) > 0)
+  if (length(above))
+    stop("`vcf` is damaged: ", length(above), " record(s) have an allele number larger than ",
+         "their number of alleles (n_alleles), first at record ", vcf$locus[above[1]], ". ",
+         by_hand, call. = FALSE)
+  if (any(vcf$A1 < 1L, vcf$A2 < 1L, na.rm = TRUE))
+    stop("`vcf` is damaged: some genotypes have an allele number below 1 (alleles are ",
+         "numbered from 1, the REF allele). ", by_hand, call. = FALSE)
   vcf
 }
 

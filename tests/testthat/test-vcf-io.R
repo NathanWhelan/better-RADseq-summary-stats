@@ -172,6 +172,33 @@ test_that(".resolve_H() rejects something that isn't a path or a proper H list",
   expect_error(RADdiversity:::.resolve_H(bad), "same size")
 })
 
+test_that(".resolve_H() stops on an H changed by hand, before a number comes out wrong", {
+  H <- suppressMessages(read_stacks_vcf(fx("small.haps.vcf"), verbose = FALSE))
+  ## Records removed from the genotypes but not from the rest.
+  cut <- H
+  cut$A1 <- cut$A1[1:3, , drop = FALSE]
+  cut$A2 <- cut$A2[1:3, , drop = FALSE]
+  expect_error(RADdiversity:::.resolve_H(cut),
+               "`locus`, `locus_raw`, `alleles`, `n_alleles` should have one entry per record")
+  expect_error(diversity_stats(cut, fx("small_popmap.tsv"), g = 4, nboot = 0, stem = "x",
+                               verbose = FALSE), "filter_")
+  ## A sample removed from the genotypes but not from `samples`.
+  fewer <- H
+  fewer$A1 <- fewer$A1[, -1, drop = FALSE]
+  fewer$A2 <- fewer$A2[, -1, drop = FALSE]
+  expect_error(RADdiversity:::.resolve_H(fewer), "`samples` should have one entry per sample")
+  ## An allele number larger than the record has alleles: .allele_counts()
+  ## would drop that gene copy without a word.
+  high <- H
+  high$A1[2, 1] <- high$n_alleles[2] + 1L
+  expect_error(RADdiversity:::.resolve_H(high),
+               sprintf("allele number larger than.*first at record %s", H$locus[2]))
+  zero <- H
+  zero$A2[1, 2] <- 0L
+  expect_error(RADdiversity:::.resolve_H(zero), "allele number below 1")
+  expect_identical(RADdiversity:::.resolve_H(H), H)
+})
+
 test_that("diversity_stats()/het_between_pops() accept a pre-parsed H list in place of a path", {
   outdir <- tempfile("raddiversity-test-")
   dir.create(outdir)

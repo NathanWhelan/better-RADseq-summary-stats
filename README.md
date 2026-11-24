@@ -60,7 +60,12 @@ het <- het_between_pops(snps, popmap)       # do populations differ in heterozyg
 summary(het)
 dif <- differentiation_stats(haps, popmap)  # FST and Jost's D
 summary(dif)
+write_pairwise_table(dif, "pairwise_fst.csv")  # pairwise FST table for a paper (stat = "D" for Jost's D)
 ```
+
+`write_pairwise_table()` writes a square table with population names across
+the top and down the side. `triangle = "lower"` (the default) fills the cells
+below the diagonal, `"upper"` those above it, and `"both"` all of them.
 
 On a large dataset the slow parts are the bootstrap (`nboot`, default 10,000)
 and the `beta` step of `differentiation_stats()`, which calls hierfstat. In testing, this was not a huge issue. If you are concerned about slow analyses, for a
@@ -264,7 +269,7 @@ what common filters change and what to report.
 | do populations differ in heterozygosity? in inbreeding? | `het_between_pops()` |
 | each individual's inbreeding coefficient | `individual_inbreeding()` |
 | do individuals differ in inbreeding (g2)? | `identity_disequilibrium()` |
-| F<sub>ST</sub>, Jost's D, Weir & Goudet's beta | `differentiation_stats()` |
+| F<sub>ST</sub>, Jost's D, Weir & Goudet's beta | `differentiation_stats()`, `write_pairwise_table()` |
 | do populations farther apart differ more (isolation by distance)? | `isolation_by_distance()`, `read_distances()` |
 | are there close relatives in the sample? | `kinship_check()` |
 | Hardy–Weinberg departures (a report, never a filter) | `hwe_test()` |

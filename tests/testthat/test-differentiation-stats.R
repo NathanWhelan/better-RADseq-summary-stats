@@ -473,6 +473,43 @@ test_that("write_pairwise_table() writes D or beta with stat, and says why beta 
                    sprintf("%.4f", round(with_beta$pairwise_beta, 4) + 0)[lower])
 })
 
+test_that("write_pairwise_table() puts two statistics in one table, and says which half is which", {
+  dif <- river_dif()
+  as_text <- function(m) matrix(sprintf("%.4f", round(m, 4) + 0), nrow(m), dimnames = dimnames(m))
+  lower <- lower.tri(dif$pairwise_fst)
+  upper <- upper.tri(dif$pairwise_fst)
+  f <- tempfile(fileext = ".csv")
+  expect_message(write_pairwise_table(dif, f, stat = c("FST", "D")),
+                 "pairwise FST below the diagonal and D above it, for 6 populations, 4 decimal places")
+  expect_identical(readLines(f)[1], "FST below diagonal; D above,site1,site2,site3,site4,site5,site6")
+  cells <- read_cells(f)
+  expect_identical(dimnames(cells), dimnames(dif$pairwise_fst))
+  expect_identical(cells[lower], as_text(dif$pairwise_fst)[lower])
+  expect_identical(cells[upper], as_text(dif$pairwise_D)[upper])
+  expect_true(all(diag(cells) == ""))
+  ## The other way round: D below, FST above.
+  write_pairwise_table(dif, f, stat = c("D", "FST"), verbose = FALSE)
+  expect_match(readLines(f)[1], "^D below diagonal; FST above,site1")
+  cells <- read_cells(f)
+  expect_identical(cells[lower], as_text(dif$pairwise_D)[lower])
+  expect_identical(cells[upper], as_text(dif$pairwise_fst)[upper])
+  ## read.csv() reads it, with the names in place.
+  write_pairwise_table(dif, f, stat = c("FST", "D"), digits = 15, verbose = FALSE)
+  back <- as.matrix(utils::read.csv(f, row.names = 1, check.names = FALSE))
+  expect_identical(dimnames(back), dimnames(dif$pairwise_fst))
+  expect_equal(back[lower], dif$pairwise_fst[lower], tolerance = 1e-12)
+  expect_equal(back[upper], dif$pairwise_D[upper], tolerance = 1e-12)
+  ## Mistakes.
+  expect_error(write_pairwise_table(dif, f, stat = c("FST", "D"), triangle = "upper"),
+               "`triangle` is not used with two statistics")
+  expect_error(write_pairwise_table(dif, f, stat = c("FST", "FST")),
+               "names FST twice.*stat = \"FST\", triangle = \"both\"")
+  expect_error(write_pairwise_table(dif, f, stat = c("FST", "D", "beta")),
+               "`stat` must be one of.*or two of them")
+  expect_error(write_pairwise_table(dif, f, stat = c("FST", NA)), "`stat` must be one of")
+  expect_error(write_pairwise_table(dif, f, stat = c("FST", "beta")), "beta = FALSE")
+})
+
 test_that("write_pairwise_table() writes commas to a .csv file and TABs to any other", {
   dif <- river_dif()
   csv <- tempfile(fileext = ".CSV")

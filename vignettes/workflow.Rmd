@@ -548,7 +548,8 @@ record typed in at least two populations (`?differentiation_stats`).
 pairwise values as a square table, with population names across the top
 and down the side. `triangle` picks the half to fill: `"lower"` (below the
 diagonal, the default), `"upper"` or `"both"`. `stat = "D"` or `"beta"`
-writes those instead of FST. The file holds estimates only; their
+writes those instead of FST. `stat = c("FST", "D")` puts FST below the
+diagonal and D above it. The file holds estimates only; their
 standard errors are in `summary(dif)`.
 
 ```{r}

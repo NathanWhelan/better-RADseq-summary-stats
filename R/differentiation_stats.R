@@ -927,6 +927,21 @@ print.summary.raddiv_differentiation <- function(x, ...) {
 #' diagonal (a population against itself) is always blank. A pair with no
 #' estimate is written as `NA`, so it is not mistaken for a blank cell.
 #'
+#' **Two statistics in one table.** Many papers show FST below the diagonal
+#' and D above it. Give `stat` two values to do this: the first fills the
+#' cells below the diagonal and the second those above it. The top-left cell
+#' says which half is which. With `stat = c("FST", "D")`:
+#'
+#' ```
+#' FST below diagonal; D above,site1,site2,site3
+#' site1,,0.0310,0.0820
+#' site2,0.0123,,0.0400
+#' site3,0.0456,0.0210,
+#' ```
+#'
+#' Such a table cannot go to [isolation_by_distance()], because its two
+#' halves hold different values. Write FST or D alone for that.
+#'
 #' **Estimates only.** The file holds point estimates. Their standard errors
 #' and bootstrap intervals are in `x$pairwise`, and `summary(x)$tables$results`
 #' gives FST and D as `estimate (SE)`.
@@ -947,9 +962,12 @@ print.summary.raddiv_differentiation <- function(x, ...) {
 #'   tab-separated file. Both open in Excel.
 #' @param stat Which statistic to write: `"FST"` (the default; Weir &
 #'   Cockerham 1984), `"D"` (Jost 2008) or `"beta"` (Weir & Goudet 2017, which
-#'   needs a run with `beta = TRUE` and the hierfstat package).
+#'   needs a run with `beta = TRUE` and the hierfstat package). Two values,
+#'   such as `c("FST", "D")`, put the first below the diagonal and the second
+#'   above it (see Details).
 #' @param triangle Which half of the table to fill: `"lower"` (the default,
-#'   below the diagonal), `"upper"` (above the diagonal) or `"both"`.
+#'   below the diagonal), `"upper"` (above the diagonal) or `"both"`. Not used
+#'   when `stat` has two values.
 #' @param digits Decimal places. Default `4`. Every value is written with this
 #'   many (`0.0500`, not `0.05`).
 #' @param verbose Print a line saying what was written. Default `TRUE`.
@@ -967,6 +985,8 @@ print.summary.raddiv_differentiation <- function(x, ...) {
 #' readLines(out_file)
 #' write_pairwise_table(dif, out_file, stat = "D", triangle = "upper")
 #' readLines(out_file)
+#' write_pairwise_table(dif, out_file, stat = c("FST", "D"))  # FST below, D above
+#' readLines(out_file)
 #' @export
 write_pairwise_table <- function(x, path, stat = "FST", triangle = "lower", digits = 4,
                                  verbose = TRUE) {
@@ -974,18 +994,30 @@ write_pairwise_table <- function(x, path, stat = "FST", triangle = "lower", digi
     stop("`x` must be the result of differentiation_stats() (got an object of class ",
          paste(class(x), collapse = "/"), ").", call. = FALSE)
   .check_string(path, "path")
-  .check_choice(stat, "stat", c("FST", "D", "beta"))
+  if (!(is.character(stat) && length(stat) %in% 1:2 && !anyNA(stat) &&
+        all(stat %in% c("FST", "D", "beta"))))
+    stop("`stat` must be one of: \"FST\", \"D\", \"beta\", or two of them, such as ",
+         "c(\"FST\", \"D\") (got: ", .show_value(stat), ").", call. = FALSE)
+  if (length(stat) == 2L && stat[1] == stat[2])
+    stop("`stat` names ", stat[1], " twice. To fill both halves with ", stat[1],
+         ", write stat = \"", stat[1], "\", triangle = \"both\".", call. = FALSE)
+  two <- length(stat) == 2L
+  if (two && !missing(triangle))
+    stop("`triangle` is not used with two statistics: the first fills the cells below ",
+         "the diagonal and the second those above it. Leave out `triangle`.", call. = FALSE)
   .check_choice(triangle, "triangle", c("lower", "upper", "both"))
   digits <- .check_count(digits, "digits", min = 0, max = 15)
   .check_flag(verbose, "verbose")
 
-  m <- switch(stat, FST = x$pairwise_fst, D = x$pairwise_D, beta = x$pairwise_beta)
-  if (is.null(m)) {
+  mats <- lapply(stat, function(s)
+    switch(s, FST = x$pairwise_fst, D = x$pairwise_D, beta = x$pairwise_beta))
+  if (any(vapply(mats, is.null, logical(1)))) {
     why <- .beta_note(x$settings)
     stop("No beta to write: ", if (is.null(why)) "this result has no pairwise_beta." else why,
          " Write stat = \"FST\" or \"D\" instead, or re-run differentiation_stats() with ",
          "beta = TRUE and hierfstat installed.", call. = FALSE)
   }
+  m <- mats[[1]]
 
   ## Nothing is quoted, so a name holding the separator, a quote or a line
   ## break would shift the columns of every row after it.
@@ -999,18 +1031,37 @@ write_pairwise_table <- function(x, path, stat = "FST", triangle = "lower", digi
 
   ## Fixed decimals in every cell. Adding 0 turns the -0 that round() gives a
   ## tiny negative value into 0, so it prints as 0.0000, not -0.0000.
-  values <- sprintf(paste0("%.", digits, "f"), round(m, digits) + 0)
-  values[is.na(m)] <- "NA"
-  cells <- matrix(values, nrow(m), dimnames = dimnames(m))
-  filled <- switch(triangle, lower = lower.tri(m), upper = upper.tri(m),
-                   both = row(m) != col(m))
+  as_text <- function(v) {
+    values <- sprintf(paste0("%.", digits, "f"), round(v, digits) + 0)
+    values[is.na(v)] <- "NA"
+    matrix(values, nrow(v), dimnames = dimnames(v))
+  }
+  cells <- as_text(m)
+  if (two) {
+    ## The second statistic above the diagonal, in the same population order.
+    upper <- upper.tri(m)
+    cells[upper] <- as_text(mats[[2]][pops, pops, drop = FALSE])[upper]
+    filled <- row(m) != col(m)
+    ## The corner cell says which half holds which statistic, so a reader of
+    ## the file never has to guess. It has no comma, so a CSV file stays valid.
+    corner <- sprintf("%s below diagonal; %s above", stat[1], stat[2])
+  } else {
+    filled <- switch(triangle, lower = lower.tri(m), upper = upper.tri(m),
+                     both = row(m) != col(m))
+    corner <- ""
+  }
   cells[!filled] <- ""
-  writeLines(c(paste(c("", pops), collapse = sep),
+  writeLines(c(paste(c(corner, pops), collapse = sep),
                paste(pops, apply(cells, 1, paste, collapse = sep), sep = sep)), path)
 
-  half <- switch(triangle, lower = "below the diagonal", upper = "above the diagonal",
-                 both = "both halves")
-  .inform(verbose, sprintf("Wrote %s: pairwise %s for %d populations, %s, %d decimal places",
-                           path, stat, nrow(m), half, digits))
+  what <- if (two) {
+    sprintf("pairwise %s below the diagonal and %s above it, for %d populations",
+            stat[1], stat[2], nrow(m))
+  } else {
+    sprintf("pairwise %s for %d populations, %s", stat, nrow(m),
+            switch(triangle, lower = "below the diagonal", upper = "above the diagonal",
+                   both = "both halves"))
+  }
+  .inform(verbose, sprintf("Wrote %s: %s, %d decimal places", path, what, digits))
   invisible(path)
 }

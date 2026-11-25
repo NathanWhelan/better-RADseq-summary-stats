@@ -66,6 +66,7 @@ write_pairwise_table(dif, "pairwise_fst.csv")  # pairwise FST table for a paper 
 `write_pairwise_table()` writes a square table with population names across
 the top and down the side. `triangle = "lower"` (the default) fills the cells
 below the diagonal, `"upper"` those above it, and `"both"` all of them.
+`stat = c("FST", "D")` puts FST below the diagonal and D above it.
 
 On a large dataset the slow parts are the bootstrap (`nboot`, default 10,000)
 and the `beta` step of `differentiation_stats()`, which calls hierfstat. In testing, this was not a huge issue. If you are concerned about slow analyses, for a

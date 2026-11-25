@@ -30,6 +30,7 @@ repository.
   Chesser's Hs and Ht) and, with hierfstat, Weir & Goudet's beta.
   `write_pairwise_table()` writes pairwise FST, D or beta as a square table
   for a paper, with the half below the diagonal, above it, or both filled.
+  `stat = c("FST", "D")` puts FST below the diagonal and D above it.
 * `pi_allsites()`: nucleotide diversity (`pi_nc` and pixy's `pi`), dxy and
   net divergence from an all-sites VCF.
 * `isolation_by_distance()`: do populations farther apart differ more? A

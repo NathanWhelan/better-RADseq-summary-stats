@@ -22,10 +22,13 @@ tab-separated file. Both open in Excel.}
 
 \item{stat}{Which statistic to write: \code{"FST"} (the default; Weir &
 Cockerham 1984), \code{"D"} (Jost 2008) or \code{"beta"} (Weir & Goudet 2017, which
-needs a run with \code{beta = TRUE} and the hierfstat package).}
+needs a run with \code{beta = TRUE} and the hierfstat package). Two values,
+such as \code{c("FST", "D")}, put the first below the diagonal and the second
+above it (see Details).}
 
 \item{triangle}{Which half of the table to fill: \code{"lower"} (the default,
-below the diagonal), \code{"upper"} (above the diagonal) or \code{"both"}.}
+below the diagonal), \code{"upper"} (above the diagonal) or \code{"both"}. Not used
+when \code{stat} has two values.}
 
 \item{digits}{Decimal places. Default \code{4}. Every value is written with this
 many (\code{0.0500}, not \code{0.05}).}
@@ -59,6 +62,20 @@ diagonal, \code{"upper"} the cells above it, and \code{"both"} fills both halves
 diagonal (a population against itself) is always blank. A pair with no
 estimate is written as \code{NA}, so it is not mistaken for a blank cell.
 
+\strong{Two statistics in one table.} Many papers show FST below the diagonal
+and D above it. Give \code{stat} two values to do this: the first fills the
+cells below the diagonal and the second those above it. The top-left cell
+says which half is which. With \code{stat = c("FST", "D")}:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{FST below diagonal; D above,site1,site2,site3
+site1,,0.0310,0.0820
+site2,0.0123,,0.0400
+site3,0.0456,0.0210,
+}\if{html}{\out{</div>}}
+
+Such a table cannot go to \code{\link[=isolation_by_distance]{isolation_by_distance()}}, because its two
+halves hold different values. Write FST or D alone for that.
+
 \strong{Estimates only.} The file holds point estimates. Their standard errors
 and bootstrap intervals are in \code{x$pairwise}, and \code{summary(x)$tables$results}
 gives FST and D as \code{estimate (SE)}.
@@ -80,6 +97,8 @@ out_file <- tempfile(fileext = ".csv")
 write_pairwise_table(dif, out_file)                     # FST, below the diagonal
 readLines(out_file)
 write_pairwise_table(dif, out_file, stat = "D", triangle = "upper")
+readLines(out_file)
+write_pairwise_table(dif, out_file, stat = c("FST", "D"))  # FST below, D above
 readLines(out_file)
 }
 \seealso{

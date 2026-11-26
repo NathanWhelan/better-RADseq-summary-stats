@@ -415,26 +415,42 @@ the tests and simulations.
 David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007) Reliable
 selfing rate estimates from imperfect population genetic data. *Molecular
 Ecology* 16:2474–2487.
+<https://doi.org/10.1111/j.1365-294X.2007.03330.x>
 
 Goudet, J. (2005) HIERFSTAT, a package for R to compute and test hierarchical
 F-statistics. *Molecular Ecology Notes* 5:184–186.
+<https://doi.org/10.1111/j.1471-8286.2004.00828.x>
 
 Guillot, G. & Rousset, F. (2013) Dismantling the Mantel tests. *Methods in
 Ecology and Evolution* 4:336–344.
+<https://doi.org/10.1111/2041-210x.12018>
 
 Hemstrom, W. & Jones, M. (2023) snpR: user friendly population genomics for
 SNP data sets with categorical metadata. *Molecular Ecology Resources*
 23:962–973.
+<https://doi.org/10.1111/1755-0998.13721>
 
 Jombart, T. (2008) adegenet: a R package for the multivariate analysis of
 genetic markers. *Bioinformatics* 24:1403–1405.
+<https://doi.org/10.1093/bioinformatics/btn129>
+
+Jost, L. (2008) G<sub>ST</sub> and its relatives do not measure
+differentiation. *Molecular Ecology* 17:4015–4026.
+<https://doi.org/10.1111/j.1365-294X.2008.03887.x>
 
 Kalinowski, S.T. (2004) Counting alleles with rarefaction: private alleles
 and hierarchical sampling designs. *Conservation Genetics* 5:539–543.
+<https://doi.org/10.1023/B:COGE.0000041021.91777.1a>
 
 Korunes, K.L. & Samuk, K. (2021) pixy: Unbiased estimation of nucleotide
 diversity and divergence in the presence of missing data. *Molecular Ecology
 Resources* 21:1359–1368.
+<https://doi.org/10.1111/1755-0998.13326>
+
+Manichaikul, A., Mychaleckyj, J.C., Rich, S.S., Daly, K., Sale, M. &
+Chen, W.-M. (2010) Robust relationship inference in genome-wide
+association studies. *Bioinformatics* 26:2867–2873.
+<https://doi.org/10.1093/bioinformatics/btq559>
 
 Mantel, N. (1967) The detection of disease clustering and a generalized
 regression approach. *Cancer Research* 27:209–220.
@@ -443,25 +459,50 @@ McKinney, G.J., Waples, R.K., Seeb, L.W. & Seeb, J.E. (2017) Paralogs are
 revealed by proportion of heterozygotes and deviations in read ratios in
 genotyping-by-sequencing data from natural populations. *Molecular Ecology
 Resources* 17:656–669.
+<https://doi.org/10.1111/1755-0998.12613>
 
 Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 diversities. *Annals of Human Genetics* 47:253–259.
+<https://doi.org/10.1111/j.1469-1809.1983.tb00993.x>
+
+Phipson, B. & Smyth, G.K. (2010) Permutation P-values should never be
+zero: calculating exact P-values when permutations are randomly drawn.
+*Statistical Applications in Genetics and Molecular Biology* 9:39.
+<https://doi.org/10.2202/1544-6115.1585>
 
 Rochette, N.C., Rivera-Colón, A.G. & Catchen, J.M. (2019) Stacks 2.
 *Molecular Ecology* 28:4737–4754.
+<https://doi.org/10.1111/mec.15253>
 
 Rousset, F. (1997) Genetic differentiation and estimation of gene flow from
 F-statistics under isolation by distance. *Genetics* 145:1219–1228.
+<https://doi.org/10.1093/genetics/145.4.1219>
 
 Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021) Unbiased
 population heterozygosity estimates from genome-wide sequence data. *Methods
 in Ecology and Evolution* 12:1888–1898.
+<https://doi.org/10.1111/2041-210X.13659>
 
 Stoffel, M.A., Esser, M., Kardos, M., Humble, E., Nichols, H., David, P. &
 Hoffman, J.I. (2016) inbreedR: an R package for the analysis of inbreeding
 based on genetic markers. *Methods in Ecology and Evolution* 7:1331–1339.
+<https://doi.org/10.1111/2041-210X.12588>
+
+Van Dongen, S. (1995) How should we bootstrap allozyme data? *Heredity*
+74:445–447.
+<https://doi.org/10.1038/hdy.1995.62>
 
 Weir, B.S. & Cockerham, C.C. (1984) Estimating F-statistics for the analysis
 of population structure. *Evolution* 38:1358–1370.
+<https://doi.org/10.1111/j.1558-5646.1984.tb05657.x>
+
+Weir, B.S. & Goudet, J. (2017) A unified characterization of population
+structure and relatedness. *Genetics* 206:2085–2103.
+<https://doi.org/10.1534/genetics.116.198424>
+
+Winter, D.J. (2012) mmod: an R library for the calculation of population
+differentiation statistics. *Molecular Ecology Resources* 12:1158–1160.
+<https://doi.org/10.1111/j.1755-0998.2012.03174.x>
 
 Wright, S. (1943) Isolation by distance. *Genetics* 28:114–138.
+<https://doi.org/10.1093/genetics/28.2.114>

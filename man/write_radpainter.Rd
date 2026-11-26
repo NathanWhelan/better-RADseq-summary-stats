@@ -40,5 +40,5 @@ readLines(out)[1:2]
 \references{
 Malinsky, M., Trucchi, E., Lawson, D.J. & Falush, D. (2018) RADpainter and
 fineRADstructure: population inference from RADseq data. \emph{Molecular Biology
-and Evolution} 35:1284-1290.
+and Evolution} 35:1284-1290. \doi{10.1093/molbev/msy023}
 }

@@ -59,9 +59,9 @@ readLines(paste0(out, ".map"))[1:3]
 \references{
 Purcell, S., Neale, B., Todd-Brown, K., et al. (2007) PLINK: a tool set for
 whole-genome association and population-based linkage analyses. \emph{American
-Journal of Human Genetics} 81:559-575.
+Journal of Human Genetics} 81:559-575. \doi{10.1086/519795}
 
 Chang, C.C., Chow, C.C., Tellier, L.C.A.M., Vattikuti, S., Purcell, S.M. &
 Lee, J.J. (2015) Second-generation PLINK: rising to the challenge of larger
-and richer datasets. \emph{GigaScience} 4:7.
+and richer datasets. \emph{GigaScience} 4:7. \doi{10.1186/s13742-015-0047-8}
 }

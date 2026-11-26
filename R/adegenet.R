@@ -87,9 +87,11 @@
 #' @references
 #' Jombart, T. (2008) adegenet: a R package for the multivariate analysis of
 #' genetic markers. *Bioinformatics* 24:1403-1405.
+#' \doi{10.1093/bioinformatics/btn129}
 #'
 #' Jombart, T. & Ahmed, I. (2011) adegenet 1.3-1: new tools for the analysis of
 #' genome-wide SNP data. *Bioinformatics* 27:3070-3071.
+#' \doi{10.1093/bioinformatics/btr521}
 #'
 #' @param H A VCF path, or the object returned by [read_stacks_vcf()]
 #'   (optionally filtered).

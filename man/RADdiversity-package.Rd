@@ -51,32 +51,38 @@ methods it implements; please cite those alongside the package
 \references{
 Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 diversities. \emph{Annals of Human Genetics} 47:253-259.
+\doi{10.1111/j.1469-1809.1983.tb00993.x}
 
 Weir, B.S. & Cockerham, C.C. (1984) Estimating F-statistics for the
 analysis of population structure. \emph{Evolution} 38:1358-1370.
+\doi{10.1111/j.1558-5646.1984.tb05657.x}
 
 Kalinowski, S.T. (2004) Counting alleles with rarefaction: private alleles
 and hierarchical sampling designs. \emph{Conservation Genetics} 5:539-543.
+\doi{10.1023/B:COGE.0000041021.91777.1a}
 
 Jost, L. (2008) GST and its relatives do not measure differentiation.
-\emph{Molecular Ecology} 17:4015-4026.
+\emph{Molecular Ecology} 17:4015-4026. \doi{10.1111/j.1365-294X.2008.03887.x}
 
 Mantel, N. (1967) The detection of disease clustering and a generalized
 regression approach. \emph{Cancer Research} 27:209-220.
 
 Rousset, F. (1997) Genetic differentiation and estimation of gene flow from
 F-statistics under isolation by distance. \emph{Genetics} 145:1219-1228.
+\doi{10.1093/genetics/145.4.1219}
 
 Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021) Unbiased
 population heterozygosity estimates from genome-wide sequence data.
 \emph{Methods in Ecology and Evolution} 12:1888-1898.
+\doi{10.1111/2041-210X.13659}
 
 Van Dongen, S. (1995) How should we bootstrap allozyme data? \emph{Heredity}
-74:445-447.
+74:445-447. \doi{10.1038/hdy.1995.62}
 
 Rochette, N.C., Rivera-Colon, A.G. & Catchen, J.M. (2019) Stacks 2:
 analytical methods for paired-end sequencing improve RADseq-based
 population genomics. \emph{Molecular Ecology} 28:4737-4754.
+\doi{10.1111/mec.15253}
 }
 \seealso{
 Useful links:

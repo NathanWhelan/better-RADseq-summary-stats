@@ -45,5 +45,5 @@ filter_mac(H, min_mac = 3)
 \references{
 Linck, E. & Battey, C.J. (2019) Minor allele frequency thresholds strongly
 affect population structure inference with genomic data sets. \emph{Molecular
-Ecology Resources} 19:639-647.
+Ecology Resources} 19:639-647. \doi{10.1111/1755-0998.12995}
 }

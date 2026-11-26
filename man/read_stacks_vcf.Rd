@@ -153,12 +153,14 @@ H$A1[1:3, 1:4]     # first allele of each genotype (1 = REF, 2 = first ALT, ...)
 \references{
 Danecek, P., Auton, A., Abecasis, G., et al. (2011) The variant call format
 and VCFtools. \emph{Bioinformatics} 27:2156-2158.
+\doi{10.1093/bioinformatics/btr330}
 
 Catchen, J., Hohenlohe, P.A., Bassham, S., Amores, A. & Cresko, W.A. (2013)
 Stacks: an analysis tool set for population genomics. \emph{Molecular Ecology}
-22:3124-3140.
+22:3124-3140. \doi{10.1111/mec.12354}
 
 Rochette, N.C., Rivera-Colon, A.G. & Catchen, J.M. (2019) Stacks 2:
 analytical methods for paired-end sequencing improve RADseq-based
 population genomics. \emph{Molecular Ecology} 28:4737-4754.
+\doi{10.1111/mec.15253}
 }

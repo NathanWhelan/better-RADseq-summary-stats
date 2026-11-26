@@ -45,5 +45,5 @@ filter_max_het(H, max_ho = 0.7)
 McKinney, G.J., Waples, R.K., Seeb, L.W. & Seeb, J.E. (2017) Paralogs are
 revealed by proportion of heterozygotes and deviations in read ratios in
 genotyping-by-sequencing data from natural populations. \emph{Molecular Ecology
-Resources} 17:656-669.
+Resources} 17:656-669. \doi{10.1111/1755-0998.12613}
 }

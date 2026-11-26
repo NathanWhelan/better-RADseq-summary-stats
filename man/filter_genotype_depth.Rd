@@ -62,4 +62,5 @@ H_depth$A1          # ind1 (3 reads) and ind3 (40 reads) are now missing
 Rochette, N.C., Rivera-Colon, A.G. & Catchen, J.M. (2019) Stacks 2:
 analytical methods for paired-end sequencing improve RADseq-based
 population genomics. \emph{Molecular Ecology} 28:4737-4754.
+\doi{10.1111/mec.15253}
 }

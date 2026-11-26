@@ -165,6 +165,7 @@ differentiation statistics. \emph{Molecular Ecology Resources} 12:1158-1160.
 \doi{10.1111/j.1755-0998.2012.03174.x} --
 Goudet, J. (2005) HIERFSTAT, a package for R to compute and test
 hierarchical F-statistics. \emph{Molecular Ecology Notes} 5:184-186.
+\doi{10.1111/j.1471-8286.2004.00828.x}
 }
 \section{Tables for a paper}{
 

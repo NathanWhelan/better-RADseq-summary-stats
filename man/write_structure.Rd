@@ -47,4 +47,5 @@ write_structure(H, out, popmap = popmap)
 \references{
 Pritchard, J.K., Stephens, M. & Donnelly, P. (2000) Inference of population
 structure using multilocus genotype data. \emph{Genetics} 155:945-959.
+\doi{10.1093/genetics/155.2.945}
 }

@@ -1166,144 +1166,184 @@ Checked against the named versions; later versions may differ.
 Arnold, B., Corbett-Detig, R.B., Hartl, D. & Bomblies, K. (2013) RADseq
 underestimates diversity and introduces genealogical biases due to
 nonrandom haplotype sampling. *Molecular Ecology* 22:3179–3190.
+<https://doi.org/10.1111/mec.12276>
 
 Besag, J. & Clifford, P. (1991) Sequential Monte Carlo p-values.
 *Biometrika* 78:301–304.
+<https://doi.org/10.1093/biomet/78.2.301>
 
 Bhatia, G., Patterson, N., Sankararaman, S. & Price, A.L. (2013)
 Estimating and interpreting F<sub>ST</sub>: the impact of rare variants.
 *Genome Research* 23:1514–1521.
+<https://doi.org/10.1101/gr.154831.113>
 
 David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007)
 Reliable selfing rate estimates from imperfect population genetic data.
 *Molecular Ecology* 16:2474–2487.
+<https://doi.org/10.1111/j.1365-294X.2007.03330.x>
 
 El Mousadik, A. & Petit, R.J. (1996) High level of genetic
 differentiation for allelic richness among populations of the argan
 tree. *Theoretical and Applied Genetics* 92:832–839.
+<https://doi.org/10.1007/BF00221895>
 
 Gautier, M., Gharbi, K., Cezard, T., et al. (2013) The effect of RAD
 allele dropout on the estimation of genetic variation within and between
 populations. *Molecular Ecology* 22:3165–3178.
+<https://doi.org/10.1111/mec.12089>
 
 Goudet, J. (2005) HIERFSTAT, a package for R to compute and test
 hierarchical F-statistics. *Molecular Ecology Notes* 5:184–186.
+<https://doi.org/10.1111/j.1471-8286.2004.00828.x>
 
 Goudet, J., Kay, T. & Weir, B.S. (2018) How to estimate kinship.
 *Molecular Ecology* 27:4121–4135.
+<https://doi.org/10.1111/mec.14833>
 
 Guillot, G. & Rousset, F. (2013) Dismantling the Mantel tests. *Methods
 in Ecology and Evolution* 4:336–344.
+<https://doi.org/10.1111/2041-210x.12018>
 
 Guo, S.-W. & Thompson, E.A. (1992) Performing the exact test of
 Hardy-Weinberg proportion for multiple alleles. *Biometrics* 48:361–372.
+<https://doi.org/10.2307/2532296>
 
 Haldane, J.B.S. (1954) An exact test for randomness of mating. *Journal
 of Genetics* 52:631–635.
+<https://doi.org/10.1007/BF02985085>
 
 Hohenlohe, P.A., Bassham, S., Etter, P.D., Stiffler, N., Johnson, E.A. &
 Cresko, W.A. (2010) Population genomics of parallel adaptation in
 threespine stickleback using sequenced RAD tags. *PLoS Genetics*
 6:e1000862.
+<https://doi.org/10.1371/journal.pgen.1000862>
 
 Hurlbert, S.H. (1971) The nonconcept of species diversity: a critique
 and alternative parameters. *Ecology* 52:577–586.
+<https://doi.org/10.2307/1934145>
 
 Jost, L. (2008) G<sub>ST</sub> and its relatives do not measure
 differentiation. *Molecular Ecology* 17:4015–4026.
+<https://doi.org/10.1111/j.1365-294X.2008.03887.x>
 
 Kalinowski, S.T. (2004) Counting alleles with rarefaction: private
 alleles and hierarchical sampling designs. *Conservation Genetics*
 5:539–543.
+<https://doi.org/10.1023/B:COGE.0000041021.91777.1a>
 
 Keenan, K., McGinnity, P., Cross, T.F., Crozier, W.W. & Prodöhl, P.A.
 (2013) diveRsity: an R package for the estimation and exploration of
 population genetics parameters and their associated errors. *Methods in
 Ecology and Evolution* 4:782–788.
+<https://doi.org/10.1111/2041-210X.12067>
 
 Korunes, K.L. & Samuk, K. (2021) pixy: unbiased estimation of nucleotide
 diversity and divergence in the presence of missing data. *Molecular
 Ecology Resources* 21:1359–1368.
+<https://doi.org/10.1111/1755-0998.13326>
 
 Levene, H. (1949) On a matching problem arising in genetics. *Annals of
 Mathematical Statistics* 20:91–94.
+<https://doi.org/10.1214/aoms/1177730093>
 
 Manichaikul, A., Mychaleckyj, J.C., Rich, S.S., Daly, K., Sale, M. &
 Chen, W.-M. (2010) Robust relationship inference in genome-wide
 association studies. *Bioinformatics* 26:2867–2873.
+<https://doi.org/10.1093/bioinformatics/btq559>
 
 Mantel, N. (1967) The detection of disease clustering and a generalized
 regression approach. *Cancer Research* 27:209–220.
 
 McMaster, E.S. et al. (2025) Evaluating kinship estimation methods for
 reduced-representation SNP data in non-model species. *Molecular Ecology
-Resources*. <doi:10.1111/1755-0998.70038>
+Resources* 25:e70038.
+<https://doi.org/10.1111/1755-0998.70038>
 
 Nei, M. (1978) Estimation of average heterozygosity and genetic distance
 from a small number of individuals. *Genetics* 89:583–590.
+<https://doi.org/10.1093/genetics/89.3.583>
 
 Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 diversities. *Annals of Human Genetics* 47:253–259.
+<https://doi.org/10.1111/j.1469-1809.1983.tb00993.x>
 
 Nei, M. & Roychoudhury, A.K. (1974) Sampling variances of heterozygosity
 and genetic distance. *Genetics* 76:379–390.
+<https://doi.org/10.1093/genetics/76.2.379>
 
 Oksanen, J., Simpson, G., Blanchet, F., et al. (2026) vegan: Community
 Ecology Package. R package version 2.7-5.
+<https://doi.org/10.32614/CRAN.package.vegan>
 
 Owen, A.B. (2007) The pigeonhole bootstrap. *Annals of Applied
 Statistics* 1:386–411.
+<https://doi.org/10.1214/07-AOAS122>
 
 Owen, A.B. & Eckles, D. (2012) Bootstrapping data arrays of arbitrary
 order. *Annals of Applied Statistics* 6:895–927.
+<https://doi.org/10.1214/12-AOAS547>
 
 Pearman, W.S., Urban, L. & Alexander, A. (2022) Commonly used
 Hardy–Weinberg equilibrium filtering schemes impact population structure
 inferences using RADseq data. *Molecular Ecology Resources*
 22:2599–2613.
+<https://doi.org/10.1111/1755-0998.13646>
 
 Phipson, B. & Smyth, G.K. (2010) Permutation P-values should never be
 zero: calculating exact P-values when permutations are randomly drawn.
 *Statistical Applications in Genetics and Molecular Biology* 9:39.
+<https://doi.org/10.2202/1544-6115.1585>
 
 Rochette, N.C., Rivera-Colón, A.G. & Catchen, J.M. (2019) Stacks 2:
 analytical methods for paired-end sequencing improve RADseq-based
 population genomics. *Molecular Ecology* 28:4737–4754.
+<https://doi.org/10.1111/mec.15253>
 
 Rousset, F. (1997) Genetic differentiation and estimation of gene flow
 from F-statistics under isolation by distance. *Genetics* 145:1219–1228.
+<https://doi.org/10.1093/genetics/145.4.1219>
 
 Rousset, F. (2008) genepop'007: a complete re-implementation of the
 genepop software for Windows and Linux. *Molecular Ecology Resources*
 8:103–106.
+<https://doi.org/10.1111/j.1471-8286.2007.01931.x>
 
 Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021)
 Unbiased population heterozygosity estimates from genome-wide sequence
 data. *Methods in Ecology and Evolution* 12:1888–1898.
+<https://doi.org/10.1111/2041-210X.13659>
 
 Shao, J. & Wu, C.F.J. (1989) A general theory for jackknife variance
 estimation. *Annals of Statistics* 17:1176–1197.
+<https://doi.org/10.1214/aos/1176347263>
 
 Szpiech, Z.A., Jakobsson, M. & Rosenberg, N.A. (2008) ADZE: a
 rarefaction approach for counting alleles private to combinations of
 populations. *Bioinformatics* 24:2498–2504.
+<https://doi.org/10.1093/bioinformatics/btn478>
 
 Van Dongen, S. (1995) How should we bootstrap allozyme data? *Heredity*
 74:445–447.
+<https://doi.org/10.1038/hdy.1995.62>
 
 Weir, B.S. (1996) *Genetic Data Analysis II*. Sinauer, Sunderland, MA.
 
 Weir, B.S. & Cockerham, C.C. (1984) Estimating F-statistics for the
 analysis of population structure. *Evolution* 38:1358–1370.
+<https://doi.org/10.1111/j.1558-5646.1984.tb05657.x>
 
 Weir, B.S. & Goudet, J. (2017) A unified characterization of population
 structure and relatedness. *Genetics* 206:2085–2103.
+<https://doi.org/10.1534/genetics.116.198424>
 
 Wigginton, J.E., Cutler, D.J. & Abecasis, G.R. (2005) A note on exact
 tests of Hardy-Weinberg equilibrium. *American Journal of Human
 Genetics* 76:887–893.
+<https://doi.org/10.1086/429864>
 
 Winter, D.J. (2012) mmod: an R library for the calculation of population
 differentiation statistics. *Molecular Ecology Resources* 12:1158–1160.
+<https://doi.org/10.1111/j.1755-0998.2012.03174.x>
 
 Wright, S. (1943) Isolation by distance. *Genetics* 28:114–138.
+<https://doi.org/10.1093/genetics/28.2.114>

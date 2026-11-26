@@ -153,6 +153,7 @@
 #' @references
 #' Danecek, P., Auton, A., Abecasis, G., et al. (2011) The variant call format
 #' and VCFtools. *Bioinformatics* 27:2156-2158.
+#' \doi{10.1093/bioinformatics/btr330}
 #'
 #' @param H The object returned by [read_stacks_vcf()] (optionally filtered).
 #'   It must still contain `$fields`, the original VCF columns.
@@ -230,11 +231,11 @@ write_vcf <- function(H, path, verbose = TRUE) {
 #' @references
 #' Purcell, S., Neale, B., Todd-Brown, K., et al. (2007) PLINK: a tool set for
 #' whole-genome association and population-based linkage analyses. *American
-#' Journal of Human Genetics* 81:559-575.
+#' Journal of Human Genetics* 81:559-575. \doi{10.1086/519795}
 #'
 #' Chang, C.C., Chow, C.C., Tellier, L.C.A.M., Vattikuti, S., Purcell, S.M. &
 #' Lee, J.J. (2015) Second-generation PLINK: rising to the challenge of larger
-#' and richer datasets. *GigaScience* 4:7.
+#' and richer datasets. *GigaScience* 4:7. \doi{10.1186/s13742-015-0047-8}
 #'
 #' @inheritParams write_vcf
 #' @param path_prefix Output files are `<path_prefix>.map` and
@@ -329,6 +330,7 @@ write_plink <- function(H, path_prefix, popmap = NULL, drop_multiallelic = FALSE
 #' @references
 #' Pritchard, J.K., Stephens, M. & Donnelly, P. (2000) Inference of population
 #' structure using multilocus genotype data. *Genetics* 155:945-959.
+#' \doi{10.1093/genetics/155.2.945}
 #' @inheritParams write_vcf
 #' @param popmap Optional: a popmap file path or the list returned by
 #'   [read_popmap()]. Default `NULL`: every individual gets population `1`.
@@ -389,6 +391,7 @@ write_structure <- function(H, path, popmap = NULL, verbose = TRUE) {
 #' @references
 #' Rousset, F. (2008) GENEPOP'007: a complete re-implementation of the GENEPOP
 #' software for Windows and Linux. *Molecular Ecology Resources* 8:103-106.
+#' \doi{10.1111/j.1471-8286.2007.01931.x}
 #'
 #' @inheritParams write_vcf
 #' @param popmap A popmap file path or the list returned by [read_popmap()].
@@ -439,9 +442,11 @@ write_genepop <- function(H, path, popmap = NULL, title = "RADdiversity export",
 #' @references
 #' Goudet, J. (1995) FSTAT (version 1.2): a computer program to calculate
 #' F-statistics. *Journal of Heredity* 86:485-486.
+#' \doi{10.1093/oxfordjournals.jhered.a111627}
 #'
 #' Goudet, J. (2005) HIERFSTAT, a package for R to compute and test
 #' hierarchical F-statistics. *Molecular Ecology Notes* 5:184-186.
+#' \doi{10.1111/j.1471-8286.2004.00828.x}
 #'
 #' @inheritParams write_genepop
 #' @param popmap A popmap file path or the list returned by [read_popmap()].
@@ -492,7 +497,7 @@ write_fstat <- function(H, path, popmap = NULL, verbose = TRUE) {
 #' @references
 #' Malinsky, M., Trucchi, E., Lawson, D.J. & Falush, D. (2018) RADpainter and
 #' fineRADstructure: population inference from RADseq data. *Molecular Biology
-#' and Evolution* 35:1284-1290.
+#' and Evolution* 35:1284-1290. \doi{10.1093/molbev/msy023}
 #'
 #' @inheritParams write_vcf
 #' @param H The object returned by [read_stacks_vcf()], ideally from a

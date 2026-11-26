@@ -240,18 +240,19 @@
 #' @references
 #' David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007) Reliable
 #' selfing rate estimates from imperfect population genetic data. *Molecular
-#' Ecology* 16:2474-2487.
+#' Ecology* 16:2474-2487. \doi{10.1111/j.1365-294X.2007.03330.x}
 #'
 #' Hoffman, J.I., Simpson, F., David, P., Rijks, J.M., Kuiken, T., Thorne,
 #' M.A.S., Lacy, R.C. & Dasmahapatra, K.K. (2014) High-throughput sequencing
 #' reveals inbreeding depression in a natural population. *PNAS*
-#' 111:3775-3780.
+#' 111:3775-3780. \doi{10.1073/pnas.1318945111}
 #'
 #' Nei, M. (1978) Estimation of average heterozygosity and genetic distance
 #' from a small number of individuals. *Genetics* 89:583-590.
+#' \doi{10.1093/genetics/89.3.583}
 #'
 #' Nei, M. & Roychoudhury, A.K. (1974) Sampling variances of heterozygosity
-#' and genetic distance. *Genetics* 76:379-390.
+#' and genetic distance. *Genetics* 76:379-390. \doi{10.1093/genetics/76.2.379}
 #' @examples
 #' vcf    <- system.file("extdata", "small.haps.vcf", package = "RADdiversity")
 #' popmap <- system.file("extdata", "small_popmap.tsv", package = "RADdiversity")

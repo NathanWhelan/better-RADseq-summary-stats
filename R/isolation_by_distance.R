@@ -56,16 +56,20 @@
 #
 #  REFERENCES
 #    Wright, S. (1943) Isolation by distance. Genetics 28: 114-138.
+#      https://doi.org/10.1093/genetics/28.2.114
 #    Mantel, N. (1967) The detection of disease clustering and a generalized
 #      regression approach. Cancer Research 27: 209-220.
 #    Rousset, F. (1997) Genetic differentiation and estimation of gene flow
 #      from F-statistics under isolation by distance. Genetics 145: 1219-1228.
+#      https://doi.org/10.1093/genetics/145.4.1219
 #    Phipson, B. & Smyth, G.K. (2010) Permutation P-values should never be
 #      zero. Statistical Applications in Genetics and Molecular Biology 9: 39.
+#      https://doi.org/10.2202/1544-6115.1585
 #    Guillot, G. & Rousset, F. (2013) Dismantling the Mantel tests. Methods in
-#      Ecology and Evolution 4: 336-344.
+#      Ecology and Evolution 4: 336-344. https://doi.org/10.1111/2041-210x.12018
 #    Jost, L. (2008) GST and its relatives do not measure differentiation.
 #      Molecular Ecology 17: 4015-4026.
+#      https://doi.org/10.1111/j.1365-294X.2008.03887.x
 #
 ###############################################################################
 

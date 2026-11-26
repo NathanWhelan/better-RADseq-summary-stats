@@ -312,11 +312,11 @@
 #' \doi{10.1111/j.1558-5646.1984.tb05657.x}
 #'
 #' Hurlbert, S.H. (1971) The nonconcept of species diversity: a critique and
-#' alternative parameters. *Ecology* 52:577-586.
+#' alternative parameters. *Ecology* 52:577-586. \doi{10.2307/1934145}
 #'
 #' El Mousadik, A. & Petit, R.J. (1996) High level of genetic differentiation
 #' for allelic richness among populations of the argan tree. *Theoretical and
-#' Applied Genetics* 92:832-839.
+#' Applied Genetics* 92:832-839. \doi{10.1007/BF00221895}
 #'
 #' Kalinowski, S.T. (2004) Counting alleles with rarefaction: private alleles
 #' and hierarchical sampling designs. *Conservation Genetics* 5:539-543.
@@ -324,7 +324,7 @@
 #'
 #' Szpiech, Z.A., Jakobsson, M. & Rosenberg, N.A. (2008) ADZE: a rarefaction
 #' approach for counting alleles private to combinations of populations.
-#' *Bioinformatics* 24:2498-2504.
+#' *Bioinformatics* 24:2498-2504. \doi{10.1093/bioinformatics/btn478}
 #'
 #' Rochette, N.C., Rivera-Colon, A.G. & Catchen, J.M. (2019) Stacks 2:
 #' analytical methods for paired-end sequencing improve RADseq-based
@@ -340,8 +340,8 @@
 #' (Delete-one jackknife over loci.)
 #'
 #' Nei, M. & Roychoudhury, A.K. (1974) Sampling variances of heterozygosity
-#' and genetic distance. *Genetics* 76:379-390. (Loci and individuals as two
-#' sources of uncertainty.)
+#' and genetic distance. *Genetics* 76:379-390. \doi{10.1093/genetics/76.2.379}
+#' (Loci and individuals as two sources of uncertainty.)
 #'
 #' Shao, J. & Wu, C.F.J. (1989) A general theory for jackknife variance
 #' estimation. *Annals of Statistics* 17:1176-1197.
@@ -351,20 +351,24 @@
 #' 1:386-411. \doi{10.1214/07-AOAS122}
 #'
 #' Owen, A.B. & Eckles, D. (2012) Bootstrapping data arrays of arbitrary
-#' order. *Annals of Applied Statistics* 6:895-927. (`boot = "both"`.)
+#' order. *Annals of Applied Statistics* 6:895-927. \doi{10.1214/12-AOAS547}
+#' (`boot = "both"`.)
 #'
 #' Keenan, K., McGinnity, P., Cross, T.F., Crozier, W.W. & Prodohl, P.A.
 #' (2013) diveRsity: an R package for the estimation and exploration of
 #' population genetics parameters and their associated errors. *Methods in
-#' Ecology and Evolution* 4:782-788. (`boot = "individuals"`.)
+#' Ecology and Evolution* 4:782-788. \doi{10.1111/2041-210X.12067}
+#' (`boot = "individuals"`.)
 #'
 #' Goudet, J. (2005) HIERFSTAT, a package for R to compute and test
 #' hierarchical F-statistics. *Molecular Ecology Notes* 5:184-186.
+#' \doi{10.1111/j.1471-8286.2004.00828.x}
 #' (`hierfstat_check`.)
 #'
 #' Gautier, M., Gharbi, K., Cezard, T., et al. (2013) The effect of RAD
 #' allele dropout on the estimation of genetic variation within and between
-#' populations. *Molecular Ecology* 22:3165-3178. (`fis_by_call_rate`.)
+#' populations. *Molecular Ecology* 22:3165-3178. \doi{10.1111/mec.12089}
+#' (`fis_by_call_rate`.)
 #' @examples
 #' # A toy dataset shipped with the package: 80 RAD loci, 2 populations of 4
 #' # and 3 individuals (real studies need far more individuals).

@@ -189,12 +189,14 @@ res$dxy
 \references{
 Korunes, K.L. & Samuk, K. (2021) pixy: Unbiased estimation of nucleotide
 diversity and divergence in the presence of missing data. \emph{Molecular
-Ecology Resources} 21:1359-1368.
+Ecology Resources} 21:1359-1368. \doi{10.1111/1755-0998.13326}
 
 Nei, M. & Li, W.-H. (1979) Mathematical model for studying genetic
 variation in terms of restriction endonucleases. \emph{PNAS} 76:5269-5273.
+\doi{10.1073/pnas.76.10.5269}
 
 Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021) Unbiased
 population heterozygosity estimates from genome-wide sequence data.
 \emph{Methods in Ecology and Evolution} 12:1888-1898.
+\doi{10.1111/2041-210X.13659}
 }

@@ -390,7 +390,7 @@ locus_allele_stats <- function(H) {
 #' @references
 #' Linck, E. & Battey, C.J. (2019) Minor allele frequency thresholds strongly
 #' affect population structure inference with genomic data sets. *Molecular
-#' Ecology Resources* 19:639-647.
+#' Ecology Resources* 19:639-647. \doi{10.1111/1755-0998.12995}
 #'
 #' @param H The object returned by [read_stacks_vcf()] (optionally filtered).
 #' @param min_maf Minimum minor allele frequency to keep a record, a number
@@ -444,7 +444,7 @@ filter_maf <- function(H, min_maf, allele_stats = NULL, verbose = TRUE) {
 #' @references
 #' Linck, E. & Battey, C.J. (2019) Minor allele frequency thresholds strongly
 #' affect population structure inference with genomic data sets. *Molecular
-#' Ecology Resources* 19:639-647.
+#' Ecology Resources* 19:639-647. \doi{10.1111/1755-0998.12995}
 #'
 #' @inheritParams filter_maf
 #' @param min_mac Minimum minor allele count to keep a record (e.g. `3`).
@@ -562,7 +562,7 @@ filter_call_rate <- function(H, min_call, popmap = NULL, rule = "all", verbose =
 #' McKinney, G.J., Waples, R.K., Seeb, L.W. & Seeb, J.E. (2017) Paralogs are
 #' revealed by proportion of heterozygotes and deviations in read ratios in
 #' genotyping-by-sequencing data from natural populations. *Molecular Ecology
-#' Resources* 17:656-669.
+#' Resources* 17:656-669. \doi{10.1111/1755-0998.12613}
 #'
 #' @inheritParams filter_maf
 #' @param max_ho Maximum observed heterozygosity at a record, a number from 0
@@ -700,6 +700,7 @@ filter_thin_one_snp <- function(H, method = "first", seed = NULL, verbose = TRUE
 #' Rochette, N.C., Rivera-Colon, A.G. & Catchen, J.M. (2019) Stacks 2:
 #' analytical methods for paired-end sequencing improve RADseq-based
 #' population genomics. *Molecular Ecology* 28:4737-4754.
+#' \doi{10.1111/mec.15253}
 #'
 #' @inheritParams filter_maf
 #' @param H The object returned by [read_stacks_vcf()] (optionally filtered).

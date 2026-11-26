@@ -53,4 +53,5 @@ head(readLines(out_file), 4)
 \references{
 Danecek, P., Auton, A., Abecasis, G., et al. (2011) The variant call format
 and VCFtools. \emph{Bioinformatics} 27:2156-2158.
+\doi{10.1093/bioinformatics/btr330}
 }

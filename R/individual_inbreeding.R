@@ -102,10 +102,11 @@
 #' @references
 #' Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 #' diversities. *Annals of Human Genetics* 47:253-259.
+#' \doi{10.1111/j.1469-1809.1983.tb00993.x}
 #'
 #' Purcell, S. et al. (2007) PLINK: a tool set for whole-genome association
 #' and population-based linkage analyses. *American Journal of Human
-#' Genetics* 81:559-575.
+#' Genetics* 81:559-575. \doi{10.1086/519795}
 #' @examples
 #' vcf    <- system.file("extdata", "small.haps.vcf", package = "RADdiversity")
 #' popmap <- system.file("extdata", "small_popmap.tsv", package = "RADdiversity")

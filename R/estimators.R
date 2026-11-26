@@ -226,27 +226,31 @@
 #' @references
 #' Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 #' diversities. *Annals of Human Genetics* 47:253-259.
+#' \doi{10.1111/j.1469-1809.1983.tb00993.x}
 #'
 #' Weir, B.S. & Cockerham, C.C. (1984) Estimating F-statistics for the
 #' analysis of population structure. *Evolution* 38:1358-1370.
+#' \doi{10.1111/j.1558-5646.1984.tb05657.x}
 #'
 #' Hurlbert, S.H. (1971) The nonconcept of species diversity: a critique and
-#' alternative parameters. *Ecology* 52:577-586.
+#' alternative parameters. *Ecology* 52:577-586. \doi{10.2307/1934145}
 #'
 #' El Mousadik, A. & Petit, R.J. (1996) High level of genetic differentiation
 #' for allelic richness among populations of the argan tree. *Theoretical and
-#' Applied Genetics* 92:832-839.
+#' Applied Genetics* 92:832-839. \doi{10.1007/BF00221895}
 #'
 #' Kalinowski, S.T. (2004) Counting alleles with rarefaction: private alleles
 #' and hierarchical sampling designs. *Conservation Genetics* 5:539-543.
+#' \doi{10.1023/B:COGE.0000041021.91777.1a}
 #'
 #' Szpiech, Z.A., Jakobsson, M. & Rosenberg, N.A. (2008) ADZE: a rarefaction
 #' approach for counting alleles private to combinations of populations.
-#' *Bioinformatics* 24:2498-2504.
+#' *Bioinformatics* 24:2498-2504. \doi{10.1093/bioinformatics/btn478}
 #'
 #' Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021) Unbiased
 #' population heterozygosity estimates from genome-wide sequence data.
 #' *Methods in Ecology and Evolution* 12:1888-1898.
+#' \doi{10.1111/2041-210X.13659}
 #' @examples
 #' # One biallelic locus: 10 diploids, allele frequency 0.3, Ho = 0.35.
 #' hs_biallelic(0.3, ho = 0.35, n = 10)    # Nei & Chesser

@@ -62,8 +62,9 @@
 #  REFERENCES
 #    Levene, H. (1949) On a matching problem arising in genetics. Annals of
 #      Mathematical Statistics 20: 91-94.
+#      https://doi.org/10.1214/aoms/1177730093
 #    Haldane, J.B.S. (1954) An exact test for randomness of mating. Journal
-#      of Genetics 52: 631-635.
+#      of Genetics 52: 631-635. https://doi.org/10.1007/BF02985085
 #    Guo, S.-W. & Thompson, E.A. (1992) Performing the exact test of
 #      Hardy-Weinberg proportion for multiple alleles. Biometrics 48:
 #      361-372. https://doi.org/10.2307/2532296 (see the paper itself, or
@@ -75,19 +76,24 @@
 #      source used here for how Guo & Thompson's direct method works, and
 #      for Levene's formula, eqs. 1-2 there).
 #    Besag, J. & Clifford, P. (1991) Sequential Monte Carlo p-values.
-#      Biometrika 78: 301-304. (Early stopping in the multiallelic branch.)
+#      Biometrika 78: 301-304. https://doi.org/10.1093/biomet/78.2.301
+#      (Early stopping in the multiallelic branch.)
 #    Phipson, B. & Smyth, G.K. (2010) Permutation p-values should never be
 #      zero. Statistical Applications in Genetics and Molecular Biology 9:
-#      Article 39. (Why a Monte Carlo p-value is (ge + 1) / (n + 1).)
+#      Article 39. https://doi.org/10.2202/1544-6115.1585
+#      (Why a Monte Carlo p-value is (ge + 1) / (n + 1).)
 #    Raymond, M. & Rousset, F. (1995) GENEPOP (version 1.2): population
 #      genetics software for exact tests and ecumenicism. Journal of
-#      Heredity 86: 248-249. (What GENEPOP does differently -- a modified
-#      Markov-chain/switching version of Guo & Thompson's method -- and
-#      why this package chose the direct method instead; see above.)
+#      Heredity 86: 248-249.
+#      https://doi.org/10.1093/oxfordjournals.jhered.a111573
+#      (What GENEPOP does differently -- a modified Markov-chain/switching
+#      version of Guo & Thompson's method -- and why this package chose the
+#      direct method instead; see above.)
 #    Pearman, W.S., Urban, L. & Alexander, A. (2022) Commonly used
 #      Hardy-Weinberg equilibrium filtering schemes impact population
 #      structure inferences using RADseq data. Molecular Ecology Resources
-#      22: 2599-2613. (Why this function only ever reports -- see
+#      22: 2599-2613. https://doi.org/10.1111/1755-0998.13646
+#      (Why this function only ever reports -- see
 #      hwe_test()'s @details.)
 #
 ###############################################################################
@@ -363,28 +369,35 @@
 #' (`submethod = "exact-enum"`) have no Monte Carlo error -- they are exact.
 #'
 #' **References.** Levene, H. (1949) On a matching problem arising in
-#' genetics. *Annals of Mathematical Statistics* 20:91-94. -- Haldane, J.B.S.
+#' genetics. *Annals of Mathematical Statistics* 20:91-94.
+#' \doi{10.1214/aoms/1177730093} -- Haldane, J.B.S.
 #' (1954) An exact test for randomness of mating. *Journal of Genetics*
-#' 52:631-635. -- Guo, S.-W. & Thompson, E.A. (1992) Performing the exact
+#' 52:631-635. \doi{10.1007/BF02985085}
+#' -- Guo, S.-W. & Thompson, E.A. (1992) Performing the exact
 #' test of Hardy-Weinberg proportion for multiple alleles. *Biometrics*
-#' 48:361-372. -- Huber, M., Chen, Y., Dinwoodie, I., Dobra, A. & Nicholas,
+#' 48:361-372. \doi{10.2307/2532296}
+#' -- Huber, M., Chen, Y., Dinwoodie, I., Dobra, A. & Nicholas,
 #' M. (2006) Monte Carlo algorithms for Hardy-Weinberg proportions.
 #' *Biometrics* 62:49-53. \doi{10.1111/j.1541-0420.2005.00418.x}
 #' -- Raymond, M. & Rousset, F. (1995) GENEPOP (version 1.2): population
 #' genetics software for exact tests and ecumenicism. *Journal of Heredity*
-#' 86:248-249. -- Wigginton, J.E., Cutler, D.J. & Abecasis, G.R. (2005) A note
+#' 86:248-249. \doi{10.1093/oxfordjournals.jhered.a111573}
+#' -- Wigginton, J.E., Cutler, D.J. & Abecasis, G.R. (2005) A note
 #' on exact tests of Hardy-Weinberg equilibrium. *American Journal of Human
 #' Genetics* 76:887-893. \doi{10.1086/429864}
 #' -- Pearman, W.S., Urban, L. & Alexander, A. (2022) Commonly used
 #' Hardy-Weinberg equilibrium filtering schemes impact population structure
 #' inferences using RADseq data. *Molecular Ecology Resources* 22:2599-2613.
+#' \doi{10.1111/1755-0998.13646}
 #' -- Benjamini, Y. & Hochberg, Y. (1995) Controlling the false discovery
 #' rate: a practical and powerful approach to multiple testing. *Journal of
-#' the Royal Statistical Society B* 57:289-300. (`p_value_BH`.)
+#' the Royal Statistical Society B* 57:289-300.
+#' \doi{10.1111/j.2517-6161.1995.tb02031.x} (`p_value_BH`.)
 #' -- Besag, J. & Clifford, P. (1991) Sequential Monte Carlo p-values.
-#' *Biometrika* 78:301-304. -- Phipson, B. & Smyth, G.K. (2010) Permutation
+#' *Biometrika* 78:301-304. \doi{10.1093/biomet/78.2.301}
+#' -- Phipson, B. & Smyth, G.K. (2010) Permutation
 #' p-values should never be zero. *Statistical Applications in Genetics and
-#' Molecular Biology* 9:39.
+#' Molecular Biology* 9:39. \doi{10.2202/1544-6115.1585}
 #'
 #' @param vcf Path to a VCF file, or the object returned by [read_stacks_vcf()]
 #'   (optionally filtered).

@@ -183,30 +183,35 @@
 #' Cerca, J., Maurstad, M.F., Rochette, N.C., et al. (2021) Removing the bad
 #' apples: a simple bioinformatic method to improve loci-recovery in de novo
 #' RADseq data for non-model organisms. *Methods in Ecology and Evolution*
-#' 12:805-817. (Failed individuals.)
+#' 12:805-817. \doi{10.1111/2041-210X.13562}
+#' (Failed individuals.)
 #'
 #' Van Dongen, S. (1995) How should we bootstrap allozyme data? *Heredity*
-#' 74:445-447.
+#' 74:445-447. \doi{10.1038/hdy.1995.62}
 #'
 #' Welch, B.L. (1947) The generalization of "Student's" problem when several
 #' different population variances are involved. *Biometrika* 34:28-35.
+#' \doi{10.1093/biomet/34.1-2.28}
 #'
 #' Welch, B.L. (1951) On the comparison of several mean values: an alternative
-#' approach. *Biometrika* 38:330-336.
+#' approach. *Biometrika* 38:330-336. \doi{10.1093/biomet/38.3-4.330}
 #'
 #' Kruskal, W.H. & Wallis, W.A. (1952) Use of ranks in one-criterion variance
 #' analysis. *Journal of the American Statistical Association* 47:583-621.
+#' \doi{10.1080/01621459.1952.10483441}
 #'
 #' Benjamini, Y. & Hochberg, Y. (1995) Controlling the false discovery rate: a
 #' practical and powerful approach to multiple testing. *Journal of the Royal
-#' Statistical Society B* 57:289-300.
+#' Statistical Society B* 57:289-300. \doi{10.1111/j.2517-6161.1995.tb02031.x}
 #'
 #' Hedges, L.V. (1981) Distribution theory for Glass's estimator of effect size
 #' and related estimators. *Journal of Educational Statistics* 6:107-128.
+#' \doi{10.3102/10769986006002107}
 #'
 #' David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007) Reliable
 #' selfing rate estimates from imperfect population genetic data. *Molecular
-#' Ecology* 16:2474-2487. (g2.)
+#' Ecology* 16:2474-2487. \doi{10.1111/j.1365-294X.2007.03330.x}
+#' (g2.)
 #' @section Tables for a paper:
 #' Put in the table exactly what the short `summary()` reports.
 #' `summary(x)$tables` holds those tables as data frames: `heterozygosity` and

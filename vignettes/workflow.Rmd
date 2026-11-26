@@ -758,42 +758,53 @@ judge the table.
 Gautier, M. et al. (2013) The effect of RAD allele dropout on the
 estimation of genetic variation within and between populations.
 *Molecular Ecology* 22:3165–3178.
+<https://doi.org/10.1111/mec.12089>
 
 Jost, L. (2008) G<sub>ST</sub> and its relatives do not measure
 differentiation. *Molecular Ecology* 17:4015–4026.
+<https://doi.org/10.1111/j.1365-294X.2008.03887.x>
 
 Korunes, K.L. & Samuk, K. (2021) pixy: unbiased estimation of nucleotide
 diversity and divergence in the presence of missing data. *Molecular
 Ecology Resources* 21:1359–1368.
+<https://doi.org/10.1111/1755-0998.13326>
 
 Mantel, N. (1967) The detection of disease clustering and a generalized
 regression approach. *Cancer Research* 27:209–220.
 
 McMaster, E.S. et al. (2025) Evaluating kinship estimation methods for
 reduced-representation SNP data in non-model species. *Molecular Ecology
-Resources*. <doi:10.1111/1755-0998.70038>
+Resources* 25:e70038.
+<https://doi.org/10.1111/1755-0998.70038>
 
 Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 diversities. *Annals of Human Genetics* 47:253–259.
+<https://doi.org/10.1111/j.1469-1809.1983.tb00993.x>
 
 Pearman, W.S., Urban, L. & Alexander, A. (2022) Commonly used
 Hardy–Weinberg equilibrium filtering schemes impact population structure
 inferences using RADseq data. *Molecular Ecology Resources*
 22:2599–2613.
+<https://doi.org/10.1111/1755-0998.13646>
 
 Rochette, N.C., Rivera-Colón, A.G. & Catchen, J.M. (2019) Stacks 2:
 analytical methods for paired-end sequencing improve RADseq-based
 population genomics. *Molecular Ecology* 28:4737–4754.
+<https://doi.org/10.1111/mec.15253>
 
 Rousset, F. (1997) Genetic differentiation and estimation of gene flow
 from F-statistics under isolation by distance. *Genetics* 145:1219–1228.
+<https://doi.org/10.1093/genetics/145.4.1219>
 
 Schmidt, T.L., Jasper, M.-E., Weeks, A.R. & Hoffmann, A.A. (2021)
 Unbiased population heterozygosity estimates from genome-wide sequence
 data. *Methods in Ecology and Evolution* 12:1888–1898.
+<https://doi.org/10.1111/2041-210X.13659>
 
 Weir, B.S. & Cockerham, C.C. (1984) Estimating F-statistics for the
 analysis of population structure. *Evolution* 38:1358–1370.
+<https://doi.org/10.1111/j.1558-5646.1984.tb05657.x>
 
 Weir, B.S. & Goudet, J. (2017) A unified characterization of population
 structure and relatedness. *Genetics* 206:2085–2103.
+<https://doi.org/10.1534/genetics.116.198424>

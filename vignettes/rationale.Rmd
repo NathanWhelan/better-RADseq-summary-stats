@@ -449,6 +449,7 @@ SNP VCF.
 | rarefied allelic richness | haplotype VCF | at a biallelic SNP it can only be 1 or 2; compare only populations analyzed together |
 | private alleles (rarefied and absolute) | haplotype VCF | private haplotypes; compare only populations analyzed together |
 | private SNPs (rarefied and absolute) | SNP VCF | private SNP alleles, the unit of Stacks' `Private` column |
+| allele turnover (β<sub>sim</sub>, β<sub>sne</sub>, *T*) | SNP VCF, every SNP of each locus | *T* is a ratio, so false haplotypes from errors raise it even when every population has the same error rate; richness comparisons are hit much less (section 6, "Why the SNP VCF here"). Needs no phasing. Filter genotypes by depth first |
 | tests between populations | either; say which |  |
 
 ### FIS from haplotypes
@@ -1043,6 +1044,465 @@ it if you need one.
 0 when two populations barely differ. Such values are kept: setting them
 to 0 would bias the slope.
 
+### Allele turnover: is the difference turnover, or one population having fewer alleles?
+
+When a few individuals found a new population, they carry only part of
+the source's alleles. The new population loses alleles, mostly rare
+ones, and gains almost none of its own, so it ends up with fewer
+alleles, mostly ones the source also has. Ecologists split the
+difference between two species lists into **turnover** (each site has
+species the other lacks) and a part that comes from one site having
+fewer species, the **nestedness-resultant dissimilarity** (Baselga
+2010). Diniz-Filho et al. (2012) used the same split, with the same
+symbols, on alleles between populations (8 microsatellite loci).
+`allele_turnover()` applies the split to every pair of populations.
+
+**The formulas.** For one pair, let *a* be the alleles found in both
+populations, *b* those found only in population 1, and *c* those found
+only in population 2. Then (Baselga 2010)
+
+> β<sub>sor</sub> = (*b* + *c*) / (2*a* + *b* + *c*), the total
+> difference (Sørensen dissimilarity);
+> β<sub>sim</sub> = min(*b*, *c*) / (*a* + min(*b*, *c*)), turnover
+> (Simpson dissimilarity);
+> β<sub>sne</sub> = β<sub>sor</sub> − β<sub>sim</sub>, the
+> nestedness-resultant dissimilarity (β<sub>nes</sub> in Baselga 2010,
+> β<sub>sne</sub> in Diniz-Filho et al. 2012).
+
+Diniz-Filho et al. (2012) report the turnover percentage *T* =
+100 β<sub>sim</sub> / β<sub>sor</sub>: the share of the difference
+that is turnover. The package reports β<sub>sor</sub>,
+β<sub>sim</sub>, β<sub>sne</sub> and *T* under these names.
+
+**Rarefied counts.** Raw presence and absence depend on how many
+individuals were sampled: a larger sample finds more rare alleles.
+Diniz-Filho et al. (2012) kept only populations with 32 individuals "to
+avoid sampling and rarefaction problems", though they note that
+sampling problems are "avoided or solved by rarefaction techniques".
+RAD studies rarely have equal samples, so the package counts *a*, *b*
+and *c* the way it counts rarefied private alleles: as expected counts
+when each population is cut to *g* gene copies. With *P*<sub>1</sub> and *P*<sub>2</sub> the chances
+that an allele appears in *g* copies from each population (the formula
+in "Rarefied allelic richness and private alleles"),
+
+> *a* = Σ *P*<sub>1</sub> *P*<sub>2</sub>,  *b* = Σ *P*<sub>1</sub>
+> (1 − *P*<sub>2</sub>),  *c* = Σ (1 − *P*<sub>1</sub>)
+> *P*<sub>2</sub>,
+
+summed over alleles and records, so the alleles of every locus form one
+list, as Diniz-Filho et al. counted alleles over their 8 loci. Baselga's
+formulas are applied to the sums. These are Szpiech et al.'s (2008)
+rarefied counts of alleles private to a set of populations, with only
+the two populations considered: *a* for both, *b* for population 1 alone
+and *c* for population 2 alone. *b* − *c* is the difference in rarefied
+allelic richness. The output names the population with more rarefied
+alleles first (`pop_more`), so *b* ≥ *c* in every row, which fixes the
+direction of each pair. The package tests check *a*, *b* and *c*
+against the average over every possible pair of subsamples, and check
+the Baselga values against hand counts.
+
+**The package's own steps.** These are not in the papers cited here,
+and a paper using the function should say so:
+
+1. rarefied counts in Baselga's formulas (above);
+2. SNP or RAD-haplotype alleles, where Diniz-Filho et al. used
+   microsatellites;
+3. for groups of sites, Kalinowski's (2004) rarefaction put into
+   Baselga's formulas, and `require_all_sites = FALSE` (below);
+4. the rules behind the `look` lines of the summary (fewer than half of
+   the records used; sites' shares of records with data more than 0.1
+   apart; pooled groups; signs of a minor-allele filter), which are rules
+   of thumb or come from the simulations below;
+5. the advice on which VCF to use, which comes from the simulations
+   below.
+
+**What the numbers measure.** With *b* ≥ *c*, Baselga's (2010) formula
+for β<sub>nes</sub>, (*b* − *c*) / (2*a* + *b* + *c*) × *a* / (*a* +
+*c*), divided by β<sub>sor</sub>, gives
+
+> 1 − *T*/100 = β<sub>sne</sub> / β<sub>sor</sub> = (*b* − *c*) /
+> (*b* + *c*) × (1 − β<sub>sim</sub>).
+
+So *T* is 100 when both populations have the same richness, whatever
+their alleles, and a low *T* mainly shows a difference in rarefied
+richness, as a share of all the alleles the two do not share.
+Almeida-Neto et al. (2012) criticized calling Baselga's measure
+nestedness, because nestedness has its own, more specific measures.
+Baselga (2012) also set nestedness apart from nestedness-resultant
+dissimilarity. Diniz-Filho et al. (2012) call β<sub>sne</sub> "a
+proportion of allelic richness difference". Rarefaction has one more consequence. *g* copies miss some
+of a population's rare alleles, so two samples of the **same**
+population show turnover: with the haplotype VCF, β<sub>sim</sub> was
+about 0.07 at *g* = 20 and 0.11 at *g* = 10 in the simulations below
+(about half that with SNPs). β<sub>sim</sub> is read among pairs, never
+against 0.
+
+**What the simulations show.** `inst/sims/allele_turnover_founder.R`
+follows populations for 50 generations from one ancestral pool: a large
+source A (*N* = 1,000), sampled twice (A and A2); B5, B10 and B25,
+founded from A by 5, 10 or 25 individuals and then kept at *N* = 200;
+B10m, like B10 but receiving 1% migrants from A each generation; C, a
+sister of A of the same size; D, kept at *N* = 100 since the split
+(small, but not founded from A); and E, a sister of A receiving 2% of
+its genes each generation from a third population kept at *N* = 100.
+That population has lost rare alleles, so its migrants make E poorer
+than its sister C.
+RAD loci carry 1 to 5 linked SNPs, and drift acts on whole haplotypes.
+Each repeat samples 2,000 loci and 15 individuals per population, with
+*g* = 20; 8 histories × 40 repeats. Mean *T* and β<sub>sim</sub>
+(haplotype VCF, with the SNP VCF of the same loci in brackets):
+
+| pair | what it is | *T* (%) | β<sub>sim</sub> |
+|------|------------|---------|-----------------|
+| A–A2 | two samples of one population | 98 (97); true 100 | 0.067 (0.038) |
+| A–C | equal sisters | 98 (98) | 0.088 (0.050) |
+| A–B5 | founder (5) and source | 37 (35) | 0.056 (0.029) |
+| A–B10 | founder (10) and source | 46 (44) | 0.061 (0.033) |
+| A–B25 | founder (25) and source | 53 (51) | 0.065 (0.035) |
+| A–B10m | founder (10), then 1% gene flow from A | 67 (66) | 0.068 (0.037) |
+| A–D | small since the split, not founded from A | 36 (33) | 0.055 (0.028) |
+| E–C | E receives 2% migrants from a small population; C, its sister, is richer | 89 (88) | 0.084 (0.047) |
+| B10–C | founder (10) and a sister of its source | 46 (44) | 0.062 (0.033) |
+| B10–D | two populations that lost alleles separately | 84 (83) | 0.138 (0.073) |
+
+The true values, from the populations' own allele frequencies, matched
+these means to within 0.2 points of *T*, except for the no-difference
+pairs (A–A2, A–C): their estimates sit a little below the true 99.5 to
+100, because *T* cannot go above 100.
+
+Three things follow. First, a founder event gives a clearly low *T*,
+far below that of two samples of one population, and stronger founder
+events give lower values. Second, values near 0 are rare: *g* copies of
+the source miss some of its alleles, and those count as turnover.
+Third, *T* does not identify the source or the cause. B10 gives as low
+a *T* with C, a sister of its source, as with A itself; D, never
+founded from A, gives as low a *T* with A as the strongest founder
+population; migrants from a small population made E poorer than its
+sister C in every repeat, so the pair E–C has a lowered *T*; and gene
+flow from the source raises *T* again.
+
+**True values under other histories and other *g*** (no sampling; the
+same simulation, part `truth`):
+
+| history | *g* = 10 | *g* = 16 | *g* = 20 | *g* = 40 |
+|---------|----------|----------|----------|----------|
+| *T*: founded by 5, and source | 57 | 43 | 37 | 21 |
+| *T*: founded by 25, and source | 71 | 59 | 53 | 36 |
+| *T*: small since the split | 56 | 42 | 35 | 21 |
+| *T*: equal sisters | 99.8 | 99.8 | 99.7 | 99.4 |
+| β<sub>sim</sub>, one population sampled twice | 0.11 | 0.08 | 0.07 | 0.04 |
+
+At *g* = 20: gene flow from the source into a population founded by 10
+raised its *T* from 46 to 67 (1% migrants per generation), 92 (5%) and
+97 (20%). Two groups of 100 sampled as one "population" gave 69 with a
+third group like them, against 99.6 for two single groups (see "Groups
+of sites" below).
+
+Gene flow from outside can make the population receiving it poorer or
+richer, depending on the source. Two sisters, C and E (*N* = 1,000),
+split from one ancestral pool 50 generations ago, and E received a share
+of its genes each generation from a third population X. The true *T* of
+E and C (*g* = 20, 8 histories):
+
+| migrants come from | 0.5% a generation | 2% | 10% | richer sister |
+|--------------------|-------------------|----|-----|---------------|
+| X small (*N* = 100) | 99 | 89 | 48 | C (E at 0.5%) |
+| X large (*N* = 1,000) | 97 | 94 | 97 | E |
+| X large, with its own allele at 1 RAD locus in 5 | 84 | 76 | 79 | E |
+| X large, with its own allele at every RAD locus | 55 | 46 | 53 | E |
+
+A small source has lost rare alleles to drift. Its migrants bring no
+alleles E lacks, and each generation they dilute the rare alleles that X
+has lost (their frequency in E is multiplied by 1 − *m*), so fewer of
+them show up in *g* gene copies and E becomes the poorer sister. A
+large source mostly gives back alleles E lost by drift. A source with
+alleles of its own (one that split from the others' ancestor long ago)
+makes E clearly richer: then C has fewer alleles than E, mostly ones E
+also has, though neither lost alleles; E gained them. With heavy gene
+flow, E becomes mostly X, and *T* rises again. *T* falls as *g* grows,
+so there is no cut-off; pairs are compared within one run, with one
+*g*.
+
+**What *T* says about founder events.** A founder event predicts two
+things: the founded population has fewer alleles than its source, and
+*T* is low. Finding both is consistent with a founder event, but does
+not show one: a long time at small size, gene flow from a small
+population, pooled samples and genotyping errors in one population gave
+the same pattern above. It can be one line of evidence, with
+heterozygosity, differentiation, geography and history (not allelic
+richness: the poorer population is, by definition, the one with lower
+rarefied richness). A
+high *T*, or a "founded" population that is not the poorer one, argues
+against only one narrow history: a recent founding from that source by
+a few individuals, with no gene flow since. It cannot rule out founder
+events in general, because later gene flow from the source, more
+founders and genotyping errors all raised *T* in the simulations above.
+
+**Which VCF: the SNP VCF.** A RAD locus in the haplotype VCF is one
+marker with all its alleles, often three or more, and a rare haplotype
+counts as an allele even when each of its SNPs is common. A SNP has two
+alleles, and the common one is shared by almost every population; that
+halves β<sub>sim</sub> and β<sub>sne</sub> (table above) but leaves *T*
+about the same in the simulations. In one real data set, pairs of sites
+from two different river drainages gave a *T* up to 9 points lower with
+the SNP VCF than with the haplotype VCF, at high read depth, so the two
+do not always agree. Compare values only between runs on the same kind
+of VCF.
+
+Genotyping errors hit the haplotype VCF harder. An error at one SNP
+turns a haplotype into one that exists in no population: a false rare
+allele, private to one sample. That adds turnover and raises *T*, more
+in the haplotype view. With 0.2% of SNP alleles miscalled in every
+population, the A–B5 *T* rose from 37 to 44 with haplotypes and from 35
+to 38 with SNPs; with 1%, to 62 and 48. Values from data with many
+genotyping errors are higher than they should be. Filtering genotypes
+by depth (`filter_genotype_depth()`) is the defense.
+
+**Why the SNP VCF here, but the haplotype VCF for allelic richness and
+private alleles?** Rarefied allelic richness and private alleles
+compare one count between populations. Errors that every population has
+at the same rate add false alleles to every population's count, so they
+mostly cancel when two populations are compared. *T* is a ratio: false
+alleles in both populations add to both *b* and *c*, the alleles found
+in only one of the two, and that looks like turnover. Part `errors` of
+the simulation measures this for the population founded by 10 and its
+source (A–B10). The table gives how much of the error-free difference
+is left with errors: for *T*, 100 − *T*; for richness, *b* − *c*, the
+difference in rarefied allelic richness (also the difference in private
+alleles between the two). 100% means errors changed nothing.
+
+| errors | haplotype VCF: *T* | haplotype VCF: richness | SNP VCF: *T* | SNP VCF: richness |
+|--------|------|------|------|------|
+| 0.2% of SNP alleles miscalled, in every population | 87% | 98% | 95% | 97% |
+| 1%, in every population | 57% (*T* 46 → 69) | 88% | 79% (*T* 44 → 56) | 82% |
+| 0.2%, in A2 and B10 only | 80% | 86% | 90% | 90% |
+| 1%, in A2 and B10 only | 25% | 33% | 53% | 53% |
+
+With the haplotype VCF, errors at the same rate everywhere took much
+more from *T* than from the richness difference. With the SNP VCF, a
+miscalled base mostly turns one allele into the other rather than
+making a new one, and the two lost about the same. Errors that differ
+between populations misled every statistic, with either VCF: with 1%
+errors in A2 only, the two samples of one population (A–A2) differed in
+rarefied richness by 55% of the founder pair's difference with
+haplotypes (29% with SNPs). So the haplotype VCF stays the
+recommendation for allelic richness and private alleles (private
+alleles against all other populations were not simulated, but are
+compared between populations in the same way), and for every
+statistic the defense is the same: filter genotypes by depth, and check
+that read depth and call rates are alike among populations.
+
+The package recommends the SNP VCF for allele turnover, with every SNP
+of each RAD locus. This advice comes from the package's own
+simulations. The haplotype VCF has two weaknesses that the SNP VCF does
+not: one miscalled base anywhere in a RAD locus makes a false
+haplotype, and the haplotypes depend on phasing (both below). Several
+SNPs on one RAD locus are fine: every simulation here kept all of them
+(1 to 5 per locus). Thinning to one SNP per locus leaves fewer alleles
+to count; it was not simulated.
+
+**Errors that differ between populations.** Real samples are often
+sequenced in batches, or at different depths, so some populations can
+have more errors than others. A false rare allele makes the population
+with more errors look richer. Part `uneven` of the simulation adds
+errors to A2 and B10 only (the other populations are error-free): A–A2
+then asks whether errors alone lower *T* for two samples of one
+population, and A–B10 whether they hide a founder event. Mean *T*,
+haplotype VCF (SNP VCF in brackets):
+
+| errors in A2 and B10 only | A–A2 (true 100) | A–B10 (true 46; SNP 44) |
+|---------------------------|-----------------|-------------------------|
+| none (part `main`) | 98 (97) | 46 (44) |
+| 0.2% of SNP alleles miscalled | 90 (94) | 57 (50) |
+| 1% of SNP alleles miscalled | 64 (74) | 87 (71) |
+| 10% of heterozygotes called homozygous | 97 (97) | 45 (44) |
+
+So errors in one population can lower *T* for two samples of one
+population, or hide much of a founder event, and the haplotype VCF is
+hit harder. Heterozygotes called homozygous, where RAD genotyping error
+rates are highest (Bresadola et al. 2020), did much less: they made A2
+the poorer sample in 87% of repeats, but by little. A lost copy rarely
+removes a whole allele from a sample, while a miscalled one can add a
+new one. Hence the advice in every summary: filter genotypes by depth,
+and check that read depth and call rates are alike among populations.
+If a haplotype run and a SNP run disagree, errors are one possible
+reason, but very different populations can also give different values
+with the two VCFs (above). At 0.2%, both VCFs gave a lower *T* for two
+samples of one population (90 and 94, against 98 and 97 without
+errors), so agreement does not rule errors out either.
+
+**Phasing.** The haplotype VCF needs each individual's SNPs at a RAD
+locus put together into its two haplotypes. Stacks' `gstacks` does this
+from which alleles occur together in the individual's own reads
+(Rochette et al. 2019), not by statistical guesses from the population.
+Phasing fails where the reads show more than two haplotypes, from errors
+or from two copies of a duplicated locus merged into one, and a wrong
+phase makes false haplotypes, as errors do. The `gstacks` log gives the
+share of loci phased. The simulations assumed perfect phasing, so they
+show the haplotype VCF at its best. The SNP VCF needs no phasing.
+
+**Close relatives** make a sample look poorer, because relatives carry
+the same alleles. When every population's sample was 5 full-sib
+families of 3 (part `robust`), the A–B5 *T* rose from 37 to 47.
+Relatives in one population's sample only would make that population
+look poorer than it is (not simulated). `kinship_check()` finds close
+relatives.
+
+**No standard errors.** Baselga (2010, 2012) and Diniz-Filho et al.
+(2012) give no standard error for these values. Diniz-Filho et al.
+computed them for each pair and tested how they change with geographic
+distance (Mantel tests). The package gives none either. The values vary
+by chance with which RAD loci and which individuals were sampled, and
+an SE over RAD loci alone, as for F<sub>ST</sub>, leaves out the
+individuals; one that covers both would need its own testing. So small
+differences between pairs should be read with care.
+
+**Groups of sites.** With `group1` and `group2`, the function compares
+two groups of popmap populations, usually collection sites. Pooling
+each group's individuals would be simplest, but a group pooled from
+more sites holds more alleles than any one site, so pooling alone
+lowers *T*. By default (`combine = "equal_sites"`), the package
+therefore uses Kalinowski's (2004) rarefaction for populations within
+regions: each group is cut to *r* sites and each site to *g* gene
+copies. Putting these counts into Baselga's formulas is the package's
+own step. With *Q*<sub>*j*</sub> = 1 − *P*<sub>*j*</sub> the chance an
+allele is missing from *g* copies of site *j*, the chance it appears in
+a group of *S* sites is
+
+> *P*<sub>group</sub> = 1 − (1 / C(*S*, *r*)) Σ ∏<sub>*j* in the
+> set</sub> *Q*<sub>*j*</sub>,
+
+the sum running over every set of *r* of the group's sites (Kalinowski
+2004, equation 5). *a*, *b* and *c* then come from the two groups'
+*P*<sub>group</sub> exactly as for two populations, and *b* is
+Kalinowski's count of alleles private to a region (his equation 7). The
+sum over sets is computed without listing them, so many sites per group
+cost little. `combine = "pool"` pools each group's individuals instead,
+the same as relabeling the popmap. The tests check the equal-sites
+counts against the average over every choice of sites and gene copies,
+and check that one site per group, and pooling, give the same results
+as the function without groups.
+
+*The number of sites per group.* Kalinowski standardizes one number
+of populations per region, *r*, as he standardizes *g*, and his
+example used one population per region. The package does the same:
+`sites_per_group` is one number, 1 by default, and at most the number
+of sites in the smaller group. With *r* = 1, the result compares a
+typical site of one group with a typical site of the other, and the
+number of sites in a group does not matter. With *r* equal to the
+smaller group's size, it compares that whole group with as many sites
+of the other. Then a group whose sites differ more from each other holds
+more alleles, even with no allele loss (simulations below). Different
+*r* can even disagree on which group is richer.
+
+*Missing sites.* Kalinowski's formula assumes every site is typed at
+every locus. By default (`require_all_sites = TRUE`) the package uses a
+record only where every site of both groups has `min_n` genotyped
+individuals and, with equal sites, *g* gene copies (pooled, each group
+needs *g* gene copies). With `require_all_sites = FALSE`, it
+uses, at each record, only the sites with data, and keeps the record
+where each group has at least *r* of them. That keeps more records, but
+it is the package's own addition, and it weighs sites by how often they
+have data. `x$sites` gives each site's share of records with data.
+
+The simulation (part `groups`) has four regions of three sites each
+(*N* = 200 per site), started from one ancestral pool 50 generations
+ago, with no migration between regions and either none or 2% per
+generation among a region's sites. Regions A, A′ and C are alike;
+region B was founded by 10 individuals and then split into its sites.
+D is one population of 200, sampled at three sites. Each repeat
+samples 2,000 loci, with *g* = 16. In the "even" design each site has 10
+individuals and data at every locus. In the "uneven" design the three
+sites of a region have 20, 12 and 8 individuals, and sites A1 and B1
+have no data at 40% of the loci; it was run with and without
+`require_all_sites`, and with each number of sites per group in turn.
+8 histories × 40 repeats, haplotype VCF. Mean *T*, with the true value
+in brackets (even design):
+
+| groups | sites per group | isolated sites | 2% migration among sites |
+|--------|-----------------|----------------|--------------------------|
+| A1 vs B1: one site each; B founded | 1 | 86 (86) | 82 (82) |
+| A vs A′: 3 vs 3 sites; no difference | 1 | 99 (99.7) | 99 (99.7) |
+| | 2 | 98 (99.4) | 98 (99.7) |
+| | 3 | 98 (99.1) | 98 (99.6) |
+| | pooled | 99 (99.5) | 99 (99.7) |
+| A vs C: 3 vs 1 site; no difference | 1 | 99 (99.8) | 98 (99.8) |
+| | pooled | 70 (70) | 89 (89) |
+| A vs B: 3 vs 2 sites; B founded | 1 | 86 (86) | 82 (82) |
+| | 2 | 71 (71) | 68 (68) |
+| | pooled | 72 (72) | 77 (77) |
+| A vs D: 3 populations vs 3 samples of one; no allele loss | 1 | 99 (99.5) | 81 (81) |
+| | 2 | 68 (68) | 60 (60) |
+| | 3 | 48 (48) | 49 (49) |
+| | pooled | 70 (70) | 71 (71) |
+| A1+A2+B1 vs A′: one founded site in a group of 3 | 1 | 95 (95) | 94 (94) |
+| | 2 | 95 (95) | 98 (99) |
+| | 3 | 95 (95) | 92 (92) |
+| | pooled | 98 (98) | 97 (97) |
+
+Pooled, the 3-site group A was the richer in every repeat against the
+single site C, and *T* was 70 (isolated sites), though the two regions
+do not differ.
+The estimate is right about the pooled samples; it is the pooled
+comparison that misleads. With 1 site per group, A was the richer in
+55–56% of repeats.
+
+Results with more sites per group mix two things. The founded region
+B gave 86 with 1 site per group, well below two alike regions (99), and
+71 with 2. But 3 separate populations against 3 samples of one
+population (A vs D), with no allele loss in either, gave 68 with 2
+sites per group and 48 with 3, against 99 with 1. Once 2 or more sites
+are counted together, a group of more different sites holds more
+alleles. Without migration, only 1 site per group told allele loss
+apart from this, which supports the default. With 2% migration among
+A's sites, even 1 site per group did not:
+each A site kept more alleles than D, a single isolated population of
+the same size, so A vs D gave 81 with 1 site per group, as low as the
+founded region (82). Every result reflects the sites' own histories,
+not only allele loss. One founded site in a group of 3 (A1+A2+B1 vs
+A′) changed the group little at any number of sites.
+
+*Missing sites.* In the uneven design, A1 and B1 each had no data at
+40% of the loci, independently. Requiring every site kept 60% of the
+loci when one of them was in the comparison and 36% when both were.
+For the group with one founded site (A1+A2+B1 vs A′), *T* with 1 site
+per group averaged 95.2 against a true 95.3, and pooled 97.5 against
+98.4. Skipping missing sites kept every locus pooled and with 1 site
+per group (fewer with more sites per group, since a group needs that
+many sites with data), but then A1 and B1 counted less. For the same
+group, *T* with 1 site per group was 96.6 against a true 95.3, and
+pooled it was 89.3 against 98.4. Hence `require_all_sites = TRUE` is
+the default. The sites lacked data at random loci here. In real RAD
+data a locus drops out more often where a site's cut site has mutated,
+so missing data are not random; requiring every site at least keeps
+all sites on the same loci.
+
+*Which sites.* Part `groups` also asks how much the choice of sites
+matters, from true values only. Two regions with the same mix of four
+site sizes (*N* = 50, 100, 200 and 1,000) and no difference between them
+gave a true *T* of 99.9 with all 4 sites per region and 1 site per
+group. With 2 sites sampled per region, it depended on which: over the
+36 choices, the median was 83, 1 in 10 gave 56 or less, and the lowest
+was 45 (with 2 sites per group, median 78). The result describes the
+sites sampled.
+
+**Other choices.** Carvalho et al. (2012) argued that β<sub>sim</sub>
+overstates replacement and proposed a different split, into
+replacement and richness difference. Almeida-Neto et al. (2012) argued
+that β<sub>sne</sub> measures a difference in richness rather than
+nestedness in the strict sense. Baselga (2012) replied to both.
+Diniz-Filho et al. (2012) computed both kinds of split on their allele
+data and found nearly the same results (matrix correlations of 0.96 or
+more), so the package uses Baselga's split, reports *T* as Diniz-Filho
+et al. did, and says plainly that β<sub>sne</sub> is mainly a
+difference in richness. Nestedness itself, across all populations at
+once, is measured with indices such as NODF (Almeida-Neto et al. 2008),
+and nested-subset analyses have been used on alleles (Habel et al.
+2013). They are other methods, not offered here. Peter & Slatkin's
+(2013) ψ is a test made for range expansions, and gives a direction. It
+counts derived alleles, so it needs to know which allele at each SNP is
+ancestral, usually from an outgroup.
+
 ## 7. Relatives and Hardy-Weinberg tests
 
 ### Screening for relatives
@@ -1159,14 +1619,40 @@ Checked against the named versions; later versions may differ.
 | D vs D/(1 − D) under isolation by distance | `inst/sims/ibd_d_transform.R` |
 | Mantel *r* and exact p-value match `vegan::mantel()` | package tests (`test-isolation-by-distance.R`) |
 | Stacks formulas and averaging | Stacks 2.68 source files named in the text; rows of published Stacks output in `diversity_core_selftest()` |
+| allele turnover: founder, sister and gene-flow pairs; haplotype vs SNP VCF, with and without genotyping errors; inbred and related individuals | `inst/sims/allele_turnover_founder.R`, parts `main` and `robust` |
+| allele turnover with genotyping errors or heterozygotes called homozygous in some populations only (another sequencing batch) | `inst/sims/allele_turnover_founder.R`, part `uneven` |
+| allele turnover: do genotyping errors move *T* more than the difference in rarefied allelic richness? | `inst/sims/allele_turnover_founder.R`, part `errors` |
+| allele turnover: true values at other *g*, with gene flow from the source or from outside (a small source, a large one, or one with alleles of its own), and pooled groups | `inst/sims/allele_turnover_founder.R`, part `truth` |
+| allele turnover for groups of sites: equal sites (each number of sites per group) vs pooled, with and without migration among sites; even and uneven sampling with missing sites, with and without `require_all_sites`; how much the choice of sites matters | `inst/sims/allele_turnover_founder.R`, part `groups` |
+| rarefied *a*, *b*, *c* equal the average over every subsample; *b* equals `rare_private()`; Baselga values match hand counts; 1 − *T*/100 = (*b* − *c*)/(*b* + *c*) × (1 − β<sub>sim</sub>); for groups of sites, *a*, *b*, *c* equal the average over every choice of sites and gene copies (with every site required, or with sites skipped), one site per group or pooling match the function without groups, and each leave-one-site-out value matches a rerun without that site | package tests (`test-allele-turnover.R`) |
 | absolute private alleles follow Stacks' rule; rarefied equals absolute at complete data and *g* = all copies; the example-data counts 244 / 43 and 217 / 70 | package tests (`test-diversity-stats.R`) |
 
 ## References
+
+Almeida-Neto, M., Guimarães, P., Guimarães, P.R., Loyola, R.D. &
+Ulrich, W. (2008) A consistent metric for nestedness analysis in
+ecological systems: reconciling concept and measurement. *Oikos*
+117:1227–1239.
+<https://doi.org/10.1111/j.0030-1299.2008.16644.x>
+
+Almeida-Neto, M., Frensel, D.M.B. & Ulrich, W. (2012) Rethinking the
+relationship between nestedness and beta diversity: a comment on
+Baselga (2010). *Global Ecology and Biogeography* 21:772–777.
+<https://doi.org/10.1111/j.1466-8238.2011.00709.x>
 
 Arnold, B., Corbett-Detig, R.B., Hartl, D. & Bomblies, K. (2013) RADseq
 underestimates diversity and introduces genealogical biases due to
 nonrandom haplotype sampling. *Molecular Ecology* 22:3179–3190.
 <https://doi.org/10.1111/mec.12276>
+
+Baselga, A. (2010) Partitioning the turnover and nestedness components
+of beta diversity. *Global Ecology and Biogeography* 19:134–143.
+<https://doi.org/10.1111/j.1466-8238.2009.00490.x>
+
+Baselga, A. (2012) The relationship between species replacement,
+dissimilarity derived from nestedness, and nestedness. *Global Ecology
+and Biogeography* 21:1223–1232.
+<https://doi.org/10.1111/j.1466-8238.2011.00756.x>
 
 Besag, J. & Clifford, P. (1991) Sequential Monte Carlo p-values.
 *Biometrika* 78:301–304.
@@ -1177,6 +1663,17 @@ Estimating and interpreting F<sub>ST</sub>: the impact of rare variants.
 *Genome Research* 23:1514–1521.
 <https://doi.org/10.1101/gr.154831.113>
 
+Bresadola, L., Link, V., Buerkle, C.A., Lexer, C. & Wegmann, D. (2020)
+Estimating and accounting for genotyping errors in RAD-seq experiments.
+*Molecular Ecology Resources* 20:856–870.
+<https://doi.org/10.1111/1755-0998.13153>
+
+Carvalho, J.C., Cardoso, P. & Gomes, P. (2012) Determining the relative
+roles of species replacement and species richness differences in
+generating beta-diversity patterns. *Global Ecology and Biogeography*
+21:760–771.
+<https://doi.org/10.1111/j.1466-8238.2011.00694.x>
+
 David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007)
 Reliable selfing rate estimates from imperfect population genetic data.
 *Molecular Ecology* 16:2474–2487.
@@ -1186,6 +1683,12 @@ El Mousadik, A. & Petit, R.J. (1996) High level of genetic
 differentiation for allelic richness among populations of the argan
 tree. *Theoretical and Applied Genetics* 92:832–839.
 <https://doi.org/10.1007/BF00221895>
+
+Diniz-Filho, J.A.F., Collevatti, R.G., Soares, T.N. & Telles, M.P.C.
+(2012) Geographical patterns of turnover and nestedness-resultant
+components of allelic diversity among populations. *Genetica*
+140:189–195.
+<https://doi.org/10.1007/s10709-012-9670-9>
 
 Gautier, M., Gharbi, K., Cezard, T., et al. (2013) The effect of RAD
 allele dropout on the estimation of genetic variation within and between
@@ -1207,6 +1710,11 @@ in Ecology and Evolution* 4:336–344.
 Guo, S.-W. & Thompson, E.A. (1992) Performing the exact test of
 Hardy-Weinberg proportion for multiple alleles. *Biometrics* 48:361–372.
 <https://doi.org/10.2307/2532296>
+
+Habel, J.C., Ulrich, W. & Assmann, T. (2013) Allele elimination
+recalculated: nested subset analyses for molecular biogeographical data.
+*Journal of Biogeography* 40:769–777.
+<https://doi.org/10.1111/jbi.12054>
 
 Haldane, J.B.S. (1954) An exact test for randomness of mating. *Journal
 of Genetics* 52:631–635.
@@ -1288,6 +1796,10 @@ Hardy–Weinberg equilibrium filtering schemes impact population structure
 inferences using RADseq data. *Molecular Ecology Resources*
 22:2599–2613.
 <https://doi.org/10.1111/1755-0998.13646>
+
+Peter, B.M. & Slatkin, M. (2013) Detecting range expansions from
+genetic data. *Evolution* 67:3274–3289.
+<https://doi.org/10.1111/evo.12202>
 
 Phipson, B. & Smyth, G.K. (2010) Permutation P-values should never be
 zero: calculating exact P-values when permutations are randomly drawn.

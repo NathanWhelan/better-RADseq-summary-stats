@@ -464,5 +464,286 @@
   ibd_partial = c(
     "Partial Mantel tests (which try to control for a third distance matrix)",
     "are not offered: they are not valid for spatially structured data",
-    "(Guillot & Rousset 2013).")
+    "(Guillot & Rousset 2013)."),
+
+  ## ---- allele_turnover() ---------------------------------------------------
+
+  ## Printed when the run starts on a haplotype VCF (wrapped to the screen).
+  ## The SNP VCF is recommended: misled less by genotyping errors (part
+  ## uneven of inst/sims/allele_turnover_founder.R), with no phasing.
+  turnover_haps_message = paste(
+    "This is a haplotype VCF (or a SNP VCF with indels, which ?read_stacks_vcf",
+    "asks you to remove). The SNP VCF is recommended for allele turnover:",
+    "one miscalled base anywhere in a RAD locus, or a wrong phase, makes a false",
+    "haplotype, which counts as a new rare allele. Use populations.snps.vcf with",
+    "every SNP of each RAD locus (see ?allele_turnover, \"Which VCF to use\")."),
+
+  ## The CHECKS line of the short summary on a haplotype VCF (info: the
+  ## result is sound if errors are few and phasing is right).
+  turnover_haps_check = paste(
+    "haplotype VCF (alleles longer than one base; indels in a SNP VCF also do",
+    "this): the SNP VCF is recommended. One miscalled base anywhere in a",
+    "RAD locus, or a wrong phase, makes a false haplotype, so the haplotype VCF",
+    "is misled more easily. Run allele_turnover() on populations.snps.vcf, with",
+    "every SNP of each RAD locus."),
+
+  ## The CHECKS line on genotyping errors, on every run (haplotype or SNP
+  ## VCF). Numbers: inst/sims/allele_turnover_founder.R, part uneven (errors
+  ## in one population only; A-A2 has a true T of 100).
+  turnover_errors_check_haps = paste(
+    "genotyping errors make false rare haplotypes. A population with more errors",
+    "(another sequencing batch, lower read depth) looks richer, which can lower",
+    "T for a pair that does not differ or raise it after a founder event: in",
+    "simulations, 0.2% of SNP alleles miscalled in one of two samples of one",
+    "population gave T = 90 (94 with the SNP VCF). Filter genotypes by depth,",
+    "and check that depth and call rates are alike among populations."),
+  turnover_errors_check_snps = paste(
+    "genotyping errors make false rare alleles. A population with more errors",
+    "(another sequencing batch, lower read depth) looks richer, which can lower",
+    "T for a pair that does not differ or raise it after a founder event: in",
+    "simulations, 0.2% of SNP alleles miscalled in one of two samples of one",
+    "population gave T = 94 (90 with the haplotype VCF). Filter genotypes by",
+    "depth, and check that depth and call rates are alike among populations."),
+
+  ## The full report on a haplotype VCF.
+  turnover_full_haps = c(
+    "HAPLOTYPE VCF. The SNP VCF is recommended. One miscalled base anywhere in a",
+    "RAD locus makes a haplotype that exists in no population, and a wrong phase",
+    "does the same; each counts as a new rare allele. In the package's",
+    "simulations, errors in one population misled the haplotype VCF more than",
+    "the SNP VCF. See ?allele_turnover, \"Which VCF to use\"."),
+
+  ## The full report, on every run: genotyping errors.
+  turnover_full_errors = c(
+    "GENOTYPING ERRORS. A miscalled allele is a false rare allele (in the",
+    "haplotype VCF, a false haplotype), so the population with more errors",
+    "looks richer. Errors that differ between populations, for example from",
+    "another sequencing batch or lower read depth, can lower T for a pair that",
+    "does not differ, or raise it after a founder event. In the package's",
+    "simulations, with errors in one sample only, two samples of one population",
+    "(true T = 100) gave T = 90 with haplotypes and 94 with SNPs when 0.2% of",
+    "SNP alleles were miscalled, and 64 and 74 at 1%. Heterozygotes called",
+    "homozygous (too few reads) did much less: T = 97 with 10% of them",
+    "miscalled. Filter genotypes by depth, and check that read depth and call",
+    "rates are alike among populations. If you also run the haplotype VCF and",
+    "the two disagree, errors are one possible reason, but very different",
+    "populations can also give different values with the two VCFs."),
+
+  ## One entry per value column of the short RESULTS table (.legend_entries()).
+  turnover_legend = c(
+    "beta_sim" = paste(
+      "turnover (Baselga's Simpson dissimilarity): the share of the alleles seen",
+      "in g copies of the poorer population that g copies of the richer one",
+      "miss. Above 0 even for two samples of one population, because g copies",
+      "miss rare alleles."),
+    "beta_sne" = paste(
+      "nestedness-resultant dissimilarity (Baselga): the part of the difference",
+      "that comes from the poorer population having fewer alleles, not",
+      "different ones."),
+    "T (%)" = paste(
+      "the turnover percentage (Diniz-Filho et al. 2012), 100 x beta_sim /",
+      "beta_sor: the share of the difference that is replacement. 100 when both",
+      "have the same rarefied richness; low when the poorer one's alleles are",
+      "mostly ones the richer one also has. There is no cut-off; compare pairs",
+      "within this run. When T is near 100, which population has fewer alleles",
+      "can change by chance.")),
+
+  ## The same for groups of sites. "sites" is replaced by
+  ## turnover_legend_pooled when the sites were pooled.
+  turnover_legend_groups = c(
+    "sites" = paste(
+      "how many sites of each group are counted together (sites_per_group),",
+      "averaged over every choice of that many sites (Kalinowski 2004)."),
+    "fewer alleles" = paste(
+      "the group with fewer rarefied alleles; the other has more."),
+    "beta_sim" = paste(
+      "turnover (Simpson dissimilarity): the share of the alleles seen in the",
+      "poorer group's sample that the richer group's sample misses."),
+    "beta_sne" = paste(
+      "nestedness-resultant dissimilarity: the part of the difference that comes",
+      "from the poorer group having fewer alleles, not different ones."),
+    "T (%)" = paste(
+      "100 x beta_sim / beta_sor (Diniz-Filho et al. 2012): 100 when both have",
+      "the same rarefied richness; low when the poorer group's alleles are",
+      "mostly ones the richer group also has. There is no cut-off. When T is",
+      "near 100, which group has fewer alleles can change by chance.")),
+  turnover_legend_pooled = paste(
+    "pooled: all of a group's individuals form one sample, cut to g gene copies."),
+
+  ## The line under the RESULTS table (.turnover_values_text()).
+  turnover_values_line = c(
+    "Alleles are counted in g gene copies per population (rarefied). No SE:",
+    "Baselga (2010) and Diniz-Filho et al. (2012) give none (see",
+    "?allele_turnover, \"No standard errors\"). Values change with g; compare",
+    "pairs within one run."),
+  turnover_values_line_groups = c(
+    "Each site is counted in g gene copies (rarefied). No SE: Baselga (2010) and",
+    "Diniz-Filho et al. (2012) give none (see ?allele_turnover, \"No standard",
+    "errors\"). The result describes the sites sampled."),
+  turnover_values_line_groups_skip = c(
+    "Each site is counted in g gene copies (rarefied). No SE: Baselga (2010) and",
+    "Diniz-Filho et al. (2012) give none (see ?allele_turnover, \"No standard",
+    "errors\"). Sites were skipped where they had no data, which can bias the",
+    "result (see ?allele_turnover, \"Missing sites\"). The result describes the",
+    "sites sampled."),
+
+  turnover_report_advice = c(
+    "Report beta_sim, beta_sne and T, g, the numbers of records and RAD loci, and",
+    "which VCF was used (SNP VCF recommended). Say that a low T shows that most",
+    "of the difference is one population having fewer alleles, mostly ones the",
+    "other also has, not why. Cite Baselga (2010) for the split, Diniz-Filho et",
+    "al. (2012) for T and its use on alleles, and Kalinowski (2004) and Szpiech",
+    "et al. (2008) for the rarefied counts. Say that putting rarefied counts of",
+    "SNP (or RAD-haplotype) alleles into Baselga's formulas is this package's",
+    "step: Diniz-Filho et al. used microsatellites and equal samples."),
+
+  turnover_caveat_check = paste(
+    "a low T means most of the difference is one population having fewer",
+    "alleles, mostly ones the other also has. Losing alleles in a founder event",
+    "does this, but in the package's simulations so did a long time at small",
+    "size, heavy gene flow from a",
+    "small population that has lost rare alleles (the migrants bring none and",
+    "dilute the receiving population's rare alleles, making it poorer), gene",
+    "flow that brings new alleles (making the receiving population richer), a",
+    "richer sample pooled from several sites, and more genotyping errors in one",
+    "population. Gene flow from the richer population into the poorer one",
+    "raises T (see ?allele_turnover)."),
+
+  ## The CHECKS line when no filter is detected on a haplotype VCF.
+  turnover_mac_ok_haps = paste(
+    "no sign of a minor-allele-count filter in the allele counts (a filter Stacks",
+    "applied to SNPs before it built the haplotypes may not show here; check the",
+    "populations command)"),
+
+  turnover_mac_look = paste(
+    "the data look filtered by minor allele count (no allele is seen only once or",
+    "twice). Populations lose rare alleles first, so this filter weakens the signal."),
+  turnover_mac_log_look = paste(
+    "the filter log shows a minor-allele count or frequency filter. Populations",
+    "lose rare alleles first, so this filter weakens the signal."),
+  turnover_mac_advice = list(
+    in_r = "Run allele_turnover() on the data before %s.",
+    elsewhere = paste("Remove the filter where it was applied (Stacks populations --min-maf",
+                      "or --min-mac, vcftools, or another tool) and run again.")),
+
+  ## Grouped runs (group1, group2). equal_info is a sprintf() template: g,
+  ## then the numbers of sites per group ("1 to 3 sites").
+  turnover_groups_equal_info = paste(
+    "each site cut to g = %d gene copies, and each group to %s, averaged over",
+    "every choice of sites (Kalinowski 2004)."),
+  turnover_groups_single_info = paste(
+    "each group is one site, cut to g = %d gene copies: the same as comparing the",
+    "two sites without groups."),
+  turnover_pool_look = paste(
+    "sites pooled into one sample per group (combine = \"pool\"), and the groups",
+    "have different numbers of sites. A group pooled from more sites holds more",
+    "alleles, and that alone lowers T: in the package's simulations, 3 pooled",
+    "sites against 1 site from a region just like theirs gave T = 70 (89 when",
+    "the sites exchanged 2% migrants a generation), against 98-99 with combine",
+    "= \"equal_sites\" and 1 site per group. Sites with more individuals also",
+    "count more."),
+  turnover_pool_look_equal = paste(
+    "sites pooled into one sample per group (combine = \"pool\"). A group pooled",
+    "from sites that differ more from each other holds more alleles, and that",
+    "alone lowers T: in the package's simulations, 3 separate populations",
+    "against 3 samples of one population, with no allele loss in either, gave",
+    "T = 70 pooled, against 99 with combine = \"equal_sites\" and 1 site per",
+    "group. Sites with more individuals also count more."),
+  turnover_pool_info = paste(
+    "sites pooled into one sample per group (combine = \"pool\"). Sites with more",
+    "individuals count more."),
+  turnover_groups_own_sites = paste(
+    "how different a group's own sites are also counts: when 2 or more sites are",
+    "counted together, or pooled, a group of more different sites holds more",
+    "alleles. In the package's simulations, 3 separate populations against 3",
+    "sites of one population (neither lost alleles) gave T = 99 with 1 site per",
+    "group, 68 with 2, 48 with 3, and 70 pooled. Even with 1 site per group,",
+    "sites that exchange migrants keep more alleles than isolated ones: with 2%",
+    "migrants a generation among the 3 separate sites, T was 81 with 1 site per",
+    "group."),
+  turnover_site_choice = paste(
+    "the result describes these sites: another choice of sites could give a",
+    "different value (see ?allele_turnover, \"Comparing groups of sites\")."),
+  turnover_few_records = paste(
+    "Half or more of the records were left out (a rule of thumb of this",
+    "package, not a published cut-off). Leaving out sites with little data (see",
+    "x$sites) keeps more records; require_all_sites = FALSE keeps more too, but",
+    "then sites with less data count less (see ?allele_turnover)."),
+  turnover_groups_report_advice = c(
+    "For groups, also give the sites in each group and how they were combined",
+    "(sites per group, or pooled), and say that the result describes the sites",
+    "sampled. Combining Kalinowski's (2004) rarefaction for groups of sites with",
+    "Baselga's split is this package's step."),
+  turnover_groups_records_note = c(
+    "With groups of sites, a site has data at a record when it has min_n genotyped",
+    "individuals (and, with equal sites, g gene copies). With require_all_sites =",
+    "TRUE (the default), a record is used only where every site has data."),
+  turnover_groups_full_equal = c(
+    "HOW THE GROUPS WERE COMBINED. Each site was cut to g gene copies, and each",
+    "group to the same number of sites (sites_per_group), averaging over every",
+    "choice of sites (Kalinowski 2004, equation 5). With 1 site per group (the",
+    "default, as in Kalinowski's example), the question is whether a typical",
+    "site of one group is poorer than a typical site of the other, and a group",
+    "does not look richer just because it has more sites. With 2 or more sites",
+    "per group, a group whose sites differ more from each other also holds more",
+    "alleles. Each site's own history counts too: sites that exchange migrants",
+    "keep more alleles than isolated ones. The result describes the sites",
+    "sampled."),
+  turnover_groups_full_pool = c(
+    "HOW THE GROUPS WERE COMBINED. The individuals of each group's sites were",
+    "pooled into one sample and cut to g gene copies. A group pooled from more",
+    "sites, or from more different sites, holds more alleles than any one of its",
+    "sites, and that alone lowers T. In the package's simulations, 3 pooled",
+    "sites against 1 site from a region just like theirs gave T = 70 (89 when",
+    "sites exchanged 2% migrants a generation). Sites with more individuals also",
+    "count more. The result describes the sites sampled."),
+  turnover_sites_note = c(
+    "records with data: records where the site has min_n genotyped individuals",
+    "(and, with equal sites, g gene copies). share: of all records in the VCF."),
+
+  ## How to read the numbers, in the full report.
+  turnover_full_reading = c(
+    "HOW TO READ IT. 'fewer alleles' names the population (or group) with fewer",
+    "rarefied alleles. beta_sor = beta_sim + beta_sne is the total difference,",
+    "and T = 100 x beta_sim / beta_sor is the share of it that is replacement",
+    "(Diniz-Filho et al. 2012). T mainly reflects a difference in rarefied",
+    "allelic richness: 1 - T/100 = (only_more - only_fewer) / (only_more +",
+    "only_fewer) x (1 - beta_sim). It is 100 when the two have the same",
+    "richness, and near 0 when the poorer population's alleles are a subset of",
+    "the richer one's. beta_sne is not a measure of nestedness itself",
+    "(Almeida-Neto et al. 2012; Baselga 2012). beta_sim is above 0, and T below",
+    "100, even for two samples of one population, because g gene copies miss",
+    "rare alleles. There is no cut-off: values change with g, so compare pairs",
+    "within one run with the same g.",
+    "",
+    "A low T means most of the difference is one population having fewer alleles,",
+    "mostly ones the other also has. Losing alleles in a founder event does this,",
+    "but in the package's simulations so did a long time at small size, heavy",
+    "gene flow from a small population that has lost rare alleles (the migrants",
+    "bring none and dilute the receiving population's rare alleles, making it",
+    "poorer), gene flow that brings new alleles (making the receiving population",
+    "richer), a richer sample pooled from several sites, and more genotyping",
+    "errors in one population (see GENOTYPING ERRORS below). Gene flow from the",
+    "richer population into the poorer one raises T, so a high T does not rule",
+    "out a founder event. T does not date an event or name the source. Read it",
+    "with the diversity and differentiation results, geography and history. When",
+    "T is near 100, which population has fewer alleles can change by chance. Cite",
+    "Baselga (2010), Diniz-Filho et al. (2012), Kalinowski (2004) and Szpiech et",
+    "al. (2008), and say that the rarefied counts of SNP (or RAD-haplotype)",
+    "alleles are this package's step."),
+
+  turnover_counts_note = c(
+    "shared, only_more, only_fewer: expected alleles per record when each",
+    "population is cut to g gene copies. only_more - only_fewer is the difference",
+    "in rarefied allelic richness on the pair's records."),
+
+  turnover_beta_sor_note = c(
+    "beta_sor: the total difference (Sorensen) = beta_sim + beta_sne.",
+    "T = 100 x beta_sim / beta_sor."),
+
+  turnover_columns_note = c(
+    "records, loci: how many records (and RAD loci) the pair uses: those where both",
+    "populations have at least min_n genotyped individuals and g gene copies.",
+    "beta_sim and beta_sne change with the records in the VCF, so compare them",
+    "only among pairs analyzed together. There is no SE (see ?allele_turnover).")
 )

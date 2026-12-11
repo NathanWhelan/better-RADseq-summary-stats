@@ -18,7 +18,11 @@ Description: Population-genetic summary statistics from RAD-seq data,
     and RAD loci. Also provides locus and genotype filters, an exact
     Hardy-Weinberg test, a kinship screen, a Mantel (1967) test for
     isolation by distance with pairwise FST/(1 - FST) (Rousset (1997)
-    <doi:10.1093/genetics/145.4.1219>) or Jost's D, a manuscript-ready
+    <doi:10.1093/genetics/145.4.1219>) or Jost's D, the split of the
+    difference between populations' rarefied alleles into turnover and a
+    difference in richness (Baselga (2010)
+    <doi:10.1111/j.1466-8238.2009.00490.x>; Diniz-Filho et al. (2012)
+    <doi:10.1007/s10709-012-9670-9>), a manuscript-ready
     diversity table, export to 'PLINK', 'STRUCTURE', 'Genepop', 'FSTAT', 'RADpainter'
     and VCF formats, and conversion to 'adegenet' objects.
 License: MIT + file LICENSE

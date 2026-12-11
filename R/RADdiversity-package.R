@@ -13,6 +13,14 @@
 #' * [differentiation_stats()]: Weir & Cockerham FST, Jost's D and Weir &
 #'   Goudet's beta. [write_pairwise_table()] writes the pairwise values as a
 #'   square table for a paper.
+#' * [allele_turnover()]: how much of the difference between two
+#'   populations' alleles is turnover, and how much is one having fewer
+#'   alleles? Baselga's (2010) split of rarefied alleles into beta_sim and
+#'   beta_sne, and Diniz-Filho et al.'s (2012) turnover percentage T, for
+#'   every pair or for two groups of sites (use the SNP VCF, every SNP of
+#'   each locus). A low T means one population has fewer alleles, mostly
+#'   ones the other also has; it does not say why. Putting rarefied counts
+#'   into Baselga's split is the package's own step.
 #' * [isolation_by_distance()]: do populations farther apart differ more? A
 #'   Mantel test of pairwise FST or D against distance, with distances read by
 #'   [read_distances()].
@@ -54,6 +62,15 @@
 #'
 #' Jost, L. (2008) GST and its relatives do not measure differentiation.
 #' *Molecular Ecology* 17:4015-4026. \doi{10.1111/j.1365-294X.2008.03887.x}
+#'
+#' Baselga, A. (2010) Partitioning the turnover and nestedness components of
+#' beta diversity. *Global Ecology and Biogeography* 19:134-143.
+#' \doi{10.1111/j.1466-8238.2009.00490.x}
+#'
+#' Diniz-Filho, J.A.F., Collevatti, R.G., Soares, T.N. & Telles, M.P.C. (2012)
+#' Geographical patterns of turnover and nestedness-resultant components of
+#' allelic diversity among populations. *Genetica* 140:189-195.
+#' \doi{10.1007/s10709-012-9670-9}
 #'
 #' Mantel, N. (1967) The detection of disease clustering and a generalized
 #' regression approach. *Cancer Research* 27:209-220.

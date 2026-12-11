@@ -613,6 +613,179 @@ isolation_by_distance(dif_river, river_km, habitat = "1D", exclude = "site6",
                       verbose = FALSE)$result
 ```
 
+### Allele turnover: is the difference turnover, or one population having fewer alleles?
+
+**Use the SNP VCF for this**, with every SNP of each RAD locus (see
+"Why the SNP VCF" below). When a few individuals found a new
+population, they carry only part of the source's alleles. The new
+population loses alleles, mostly rare ones, and gains almost none of
+its own. So it ends up with fewer alleles, mostly ones the source also
+has. `allele_turnover()` measures how much of the difference between
+two populations' alleles is of this kind, for every pair of
+populations.
+
+```{r}
+turn <- allele_turnover(snps, pops, g = 16, verbose = FALSE)
+summary(turn)
+```
+
+**What.** Two populations' allele sets can differ in two ways (Baselga
+2010; used on alleles by Diniz-Filho et al. 2012). A toy example:
+population A carries alleles 1, 2, 3 and 4.
+
+- If B carries alleles 1 and 2, B has fewer alleles, and A has them
+  all. That part of the difference is `beta_sne` (Baselga's
+  "nestedness-resultant dissimilarity").
+- If B carries alleles 1 and 5, B has an allele A lacks. That is
+  **turnover**, `beta_sim`.
+
+**T** is the share of the whole difference, in percent, that is
+turnover (Diniz-Filho et al. 2012). It is 100 when the two populations
+have the same number of alleles, and 0 when the poorer one's alleles
+are a subset of the richer one's. Alleles are counted in `g` gene
+copies per population, as for rarefied private alleles, so a
+population with more individuals sampled does not look richer. Use the
+same `g` as in section 5. Counting rarefied SNP alleles this way is the
+package's own step: Diniz-Filho et al. used microsatellites and equal
+samples. Say so in a paper (the summary's WHAT TO REPORT does).
+
+**Reading the output.** South has fewer alleles than north, and T is
+`r round(turn$pairwise$T)`: that percentage of the difference is
+turnover, and the rest is south missing alleles that north has, not
+south having alleles of its own. That fits the bottleneck built into
+these data. Three things to keep in mind:
+
+- **beta_sim is above 0, and T below 100, even with no real
+  difference.** Two samples of one population show some turnover,
+  because `g` gene copies miss some rare alleles (in the package's
+  simulations, `beta_sim` was about 0.04 at `g = 20` with the SNP VCF
+  and 0.07 with the haplotype VCF). Compare values among pairs.
+- **There is no cut-off.** T falls as `g` grows: in the simulations,
+  the same founder events gave T of 57–71 at `g = 10` and 37–53 at
+  `g = 20`. Compare pairs analyzed together, with one `g`.
+- **There is no standard error.** The papers this follows give none.
+  Values vary by chance with which loci and which individuals were
+  sampled, so read small differences between pairs with care.
+
+**What T cannot tell you.** A low T says one population has fewer
+alleles, mostly ones the other also has. It does not say how that came
+about. In the package's simulations, all of these gave one:
+
+- a founder event;
+- a population kept small for a long time, never founded from the
+  other;
+- heavy gene flow from a small population that has lost rare alleles:
+  the migrants bring no new alleles and dilute the rare alleles of the
+  population receiving them, which becomes the poorer one;
+- gene flow that brings new alleles, which makes the population
+  receiving it the richer one;
+- a richer "population" that was really two groups sampled together.
+
+So a low T is consistent with a founder event, but does not show one.
+A high T argues against only one narrow history: a recent founding
+from that source by a few individuals, with no gene flow since. Gene
+flow from the source into the founded population hides the signal: 5%
+migrants per generation raised T from 46 to 92. T cannot date an event
+or name the source. Read it with geography, history, and the diversity
+and differentiation results. Close relatives in a sample make that
+population look poorer, so run `kinship_check()` first. Note also that
+`beta_sne` is not a measure of nestedness itself (Almeida-Neto et al.
+2012).
+
+**Why the SNP VCF.** The haplotype VCF is misled more easily:
+
+- **Genotyping errors.** One miscalled base anywhere in a RAD locus
+  makes a haplotype that exists in no population, and it counts as a
+  new rare allele. At a SNP, a miscall mostly turns one real allele into
+  the other.
+- **Errors that differ between populations**, for example when some
+  were sequenced in another batch or at lower depth. The noisier
+  population looks richer. With 0.2% of SNP alleles miscalled in one of
+  two samples of the same population, T was 90 with haplotypes and 94
+  with SNPs, where the truth is 100.
+- **Why not the haplotype VCF, as for allelic richness?** Allelic
+  richness and private alleles compare one count between populations,
+  so false alleles from errors at the same rate in every population
+  mostly cancel. T is a ratio: false alleles in both populations look
+  like turnover. In the package's simulations, with 1% errors in every
+  population, a founder pair kept 57% of its difference in T with
+  haplotypes, but 88% of its difference in rarefied richness.
+- **Phasing.** Haplotypes need each individual's SNPs at a locus put
+  together correctly. Stacks does this from the reads, but it fails
+  where the reads show more than two haplotypes (errors, or a duplicated
+  locus merged into one), and a wrong phase makes false haplotypes. The
+  SNP VCF needs no phasing.
+
+**Several SNPs on one RAD locus are fine.** The simulations kept every
+SNP of each locus; thinning to one SNP per locus leaves fewer alleles
+to count, and was not simulated. Whichever VCF you use,
+filter genotypes by depth first (section 3). A haplotype VCF runs the
+same way, and the output says the SNP VCF is recommended:
+
+```{r}
+turn_haps <- allele_turnover(haps, pops, g = 16, verbose = FALSE)
+turn_haps
+```
+
+**Filters.** A minor-allele filter (Stacks' `--min-mac`/`--min-maf`,
+`filter_mac()`, `filter_maf()`) removes the rare alleles populations
+lose first, and weakens the signal. The summary's checks say if the
+data look filtered this way, or if the filter log shows such a filter.
+
+#### Comparing groups of sites
+
+Popmap populations are often collection sites, and the question is
+about groups of them: do the downstream sites hold fewer alleles than
+the upstream ones, mostly ones the upstream sites also have? Give the
+two groups as `group1` and `group2`. Here are the six river sites from
+section 7 (a SNP VCF with one SNP per RAD locus; with your own data,
+keep every SNP).
+
+```{r}
+grp <- allele_turnover(ibd_vcf, ibd_popmap, g = 12,
+                       group1 = c("site1", "site2", "site3"),
+                       group2 = c("site4", "site5", "site6"),
+                       group_names = c("upstream", "downstream"), verbose = FALSE)
+summary(grp)
+```
+
+**Why not just pool the sites?** A group pooled from more sites holds
+more alleles than any one of its sites, so pooling alone lowers T. In
+the package's simulations, 3 pooled sites against 1 site from a region
+just like theirs gave T of 70, though the regions did not differ. So
+by default each site is cut to `g` gene copies and each group to the
+same number of sites, averaged over every choice of sites (Kalinowski
+2004). Here `g` is per site: these sites have 8 individuals, so `g` can
+be at most 16.
+
+**How many sites per group.** As in Kalinowski's example, the default
+is 1 site per group (`sites_per_group = 1`): is a typical upstream site
+richer than a typical downstream site? Here
+`r grp$pairwise$pop_fewer` has fewer alleles, and T is
+`r round(grp$pairwise$T)`. In these simulated data, each site's allele
+frequencies were drawn from those of the site just upstream, so drift
+adds up downstream. You can give a larger number, up to the smaller
+group's number of sites, to compare samples of that many sites. Then a
+group whose sites differ more from each other also holds more alleles
+(in the package's simulations, 3 separate populations against 3
+samples of one population gave T of 99 with 1 site per group and 48
+with 3). Each site's own history counts too, even with 1 site per
+group: sites that exchange migrants keep more alleles than isolated
+ones.
+
+**The result describes these sites.** Another choice of sites could
+give a different value.
+
+Keep in mind:
+
+- By default a record is used only where every site has data
+  (`require_all_sites = TRUE`); the CHECKS give the share kept and the
+  site with the least data. `require_all_sites = FALSE` keeps more
+  records, but then sites with less data count less.
+- `combine = "pool"` pools each group's individuals instead. Use it
+  only when the sites are one population sampled in several places.
+  The summary says `look` whenever a pooled group has 2 or more sites.
+
 ## 9. Nucleotide diversity from an all-sites VCF
 
 **Why.** Section 5 turned He per SNP into a per-site value by dividing
@@ -752,8 +925,28 @@ judge the table.
 - For isolation by distance: the habitat (1-D or 2-D), the statistic
   (FST/(1 − FST) or D), the Mantel r, its one-sided p-value and the
   number of orderings, and the slope (a point estimate).
+- For allele turnover: that the SNP VCF was used, `g`, the number of
+  records and RAD loci, and `beta_sim`, `beta_sne` and T; that a low T
+  shows that one population has fewer alleles, mostly ones the other
+  also has, not why; and that putting rarefied counts of SNP alleles
+  into Baselga's formulas is the package's own step.
 
 ## References
+
+Almeida-Neto, M., Frensel, D.M.B. & Ulrich, W. (2012) Rethinking the
+relationship between nestedness and beta diversity: a comment on
+Baselga (2010). *Global Ecology and Biogeography* 21:772–777.
+<https://doi.org/10.1111/j.1466-8238.2011.00709.x>
+
+Baselga, A. (2010) Partitioning the turnover and nestedness components
+of beta diversity. *Global Ecology and Biogeography* 19:134–143.
+<https://doi.org/10.1111/j.1466-8238.2009.00490.x>
+
+Diniz-Filho, J.A.F., Collevatti, R.G., Soares, T.N. & Telles, M.P.C.
+(2012) Geographical patterns of turnover and nestedness-resultant
+components of allelic diversity among populations. *Genetica*
+140:189–195.
+<https://doi.org/10.1007/s10709-012-9670-9>
 
 Gautier, M. et al. (2013) The effect of RAD allele dropout on the
 estimation of genetic variation within and between populations.

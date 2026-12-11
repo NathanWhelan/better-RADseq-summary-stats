@@ -271,6 +271,7 @@ what common filters change and what to report.
 | each individual's inbreeding coefficient | `individual_inbreeding()` |
 | do individuals differ in inbreeding (g2)? | `identity_disequilibrium()` |
 | F<sub>ST</sub>, Jost's D, Weir & Goudet's beta | `differentiation_stats()`, `write_pairwise_table()` |
+| is the difference between two populations' alleles mostly turnover, or one having fewer alleles? | `allele_turnover()` (SNP VCF); `group1`, `group2` to compare two groups of sites |
 | do populations farther apart differ more (isolation by distance)? | `isolation_by_distance()`, `read_distances()` |
 | are there close relatives in the sample? | `kinship_check()` |
 | Hardy–Weinberg departures (a report, never a filter) | `hwe_test()` |
@@ -292,6 +293,7 @@ With `--vcf`, Stacks' `populations` writes two VCFs: one record per SNP
 | private SNPs (rarefied and absolute) | `.snps` | SNP alleles, the unit of Stacks' `Private` column |
 | F<sub>IS</sub> | `.haps` | a ratio, so the scale cancels; multi-allelic loci are more precise |
 | allelic richness, private alleles (rarefied and absolute) | `.haps` | on a SNP, richness can only be 1 or 2 |
+| allele turnover (beta_sim, beta_sne, T) | `.snps`, every SNP of each locus (recommended); `.haps` works | a miscalled base or a wrong phase makes a false haplotype. T is a ratio, so false haplotypes raise it even when every population has the same error rate; the difference in rarefied allelic richness between two populations is hit much less (the package's simulations). Filter genotypes by depth first |
 | tests between populations | either; say which | |
 
 Haplotype allelic richness and rarefied private alleles depend on how many SNPs
@@ -330,8 +332,10 @@ inbreeding. The rarefied private alleles are the per-locus value times the
 number of loci it is added up over, so their SE is the per-locus SE times that
 number and holds the truth as often. No simulation has checked the
 standard errors of F<sub>ST</sub>, D, beta, π, d<sub>xy</sub> or
-d<sub>a</sub>; they count RAD loci only, and the summaries say so. Never
-compare populations by overlapping intervals: use `het_between_pops()`.
+d<sub>a</sub>; they count RAD loci only, and the summaries say so.
+`allele_turnover()` gives no SE, as in the papers it follows (Baselga 2010;
+Diniz-Filho et al. 2012). Never compare populations by overlapping
+intervals: use `het_between_pops()`.
 `vignette("rationale")`, section 4, has the details.
 
 ## Glossary
@@ -354,6 +358,23 @@ compare populations by overlapping intervals: use `het_between_pops()`.
   (Kalinowski 2004).
 * **isolation by distance**: populations farther apart differ more, because
   individuals mostly mate near where they were born (Wright 1943).
+* **beta_sim, beta_sne, T**: two ways two populations' allele sets can
+  differ (Baselga 2010; Diniz-Filho et al. 2012). beta_sim (turnover): each
+  has alleles the other lacks. beta_sne (nestedness-resultant
+  dissimilarity): one has fewer alleles, mostly ones the other also has. T:
+  the share of the difference, in percent, that is turnover, from 100 (same
+  richness) to 0 (a subset). A low T means one population has fewer
+  alleles, mostly ones the other also has. A founder event does this, but
+  so do other histories, such as a long time at small size or some kinds of
+  gene flow; T does not say why. beta_sne is not a measure of nestedness
+  itself (Almeida-Neto et al. 2012). `allele_turnover()`; use the SNP VCF.
+  Counts are rarefied to `g` gene copies (Kalinowski 2004; Szpiech et al.
+  2008); putting rarefied counts of SNP alleles into Baselga's formulas is
+  the package's own step. To compare two groups of sites, give them as
+  `group1` and `group2`: each site is cut to `g` gene copies and each group
+  to the same number of sites, 1 by default, as in Kalinowski's (2004)
+  example, because pooling more sites alone makes a group look richer. The
+  result describes the sites sampled.
 * **g2**: identity disequilibrium, how much more often an individual is
   heterozygous at two loci at once than two different individuals are. It is 0
   when individuals do not differ in inbreeding (David et al. 2007).
@@ -371,6 +392,8 @@ compare populations by overlapping intervals: use `het_between_pops()`.
 | null-allele correction | restriction-site null alleles cannot be removed by depth filtering; `diversity_stats()` reports `fis_by_call_rate` to detect them. |
 | paralog detection beyond an excess-heterozygosity screen | `filter_max_het()` is that screen. Dedicated tools (e.g., HDplot; McKinney et al. 2017) go further. |
 | partial Mantel tests | not valid for spatially structured data (Guillot & Rousset 2013). |
+| the ψ directionality index for range expansions (Peter & Slatkin 2013) | it counts derived alleles, so it needs to know which allele at each SNP is ancestral, usually from an outgroup. |
+| nestedness itself, across all populations at once (e.g. nested-subset analyses of alleles; Habel et al. 2013) | a different method; `allele_turnover()` gives the published pairwise split. |
 | N<sub>e</sub>, AMOVA, neutrality tests | different questions. |
 
 ## How it relates to other tools
@@ -412,10 +435,24 @@ the tests and simulations.
 
 ## Key references
 
+Almeida-Neto, M., Frensel, D.M.B. & Ulrich, W. (2012) Rethinking the
+relationship between nestedness and beta diversity: a comment on Baselga
+(2010). *Global Ecology and Biogeography* 21:772–777.
+<https://doi.org/10.1111/j.1466-8238.2011.00709.x>
+
+Baselga, A. (2010) Partitioning the turnover and nestedness components of beta
+diversity. *Global Ecology and Biogeography* 19:134–143.
+<https://doi.org/10.1111/j.1466-8238.2009.00490.x>
+
 David, P., Pujol, B., Viard, F., Castella, V. & Goudet, J. (2007) Reliable
 selfing rate estimates from imperfect population genetic data. *Molecular
 Ecology* 16:2474–2487.
 <https://doi.org/10.1111/j.1365-294X.2007.03330.x>
+
+Diniz-Filho, J.A.F., Collevatti, R.G., Soares, T.N. & Telles, M.P.C. (2012)
+Geographical patterns of turnover and nestedness-resultant components of
+allelic diversity among populations. *Genetica* 140:189–195.
+<https://doi.org/10.1007/s10709-012-9670-9>
 
 Goudet, J. (2005) HIERFSTAT, a package for R to compute and test hierarchical
 F-statistics. *Molecular Ecology Notes* 5:184–186.
@@ -424,6 +461,11 @@ F-statistics. *Molecular Ecology Notes* 5:184–186.
 Guillot, G. & Rousset, F. (2013) Dismantling the Mantel tests. *Methods in
 Ecology and Evolution* 4:336–344.
 <https://doi.org/10.1111/2041-210x.12018>
+
+Habel, J.C., Ulrich, W. & Assmann, T. (2013) Allele elimination recalculated:
+nested subset analyses for molecular biogeographical data. *Journal of
+Biogeography* 40:769–777.
+<https://doi.org/10.1111/jbi.12054>
 
 Hemstrom, W. & Jones, M. (2023) snpR: user friendly population genomics for
 SNP data sets with categorical metadata. *Molecular Ecology Resources*
@@ -465,6 +507,10 @@ Nei, M. & Chesser, R.K. (1983) Estimation of fixation indices and gene
 diversities. *Annals of Human Genetics* 47:253–259.
 <https://doi.org/10.1111/j.1469-1809.1983.tb00993.x>
 
+Peter, B.M. & Slatkin, M. (2013) Detecting range expansions from genetic
+data. *Evolution* 67:3274–3289.
+<https://doi.org/10.1111/evo.12202>
+
 Phipson, B. & Smyth, G.K. (2010) Permutation P-values should never be
 zero: calculating exact P-values when permutations are randomly drawn.
 *Statistical Applications in Genetics and Molecular Biology* 9:39.
@@ -487,6 +533,11 @@ Stoffel, M.A., Esser, M., Kardos, M., Humble, E., Nichols, H., David, P. &
 Hoffman, J.I. (2016) inbreedR: an R package for the analysis of inbreeding
 based on genetic markers. *Methods in Ecology and Evolution* 7:1331–1339.
 <https://doi.org/10.1111/2041-210X.12588>
+
+Szpiech, Z.A., Jakobsson, M. & Rosenberg, N.A. (2008) ADZE: a rarefaction
+approach for counting alleles private to combinations of populations.
+*Bioinformatics* 24:2498–2504.
+<https://doi.org/10.1093/bioinformatics/btn478>
 
 Van Dongen, S. (1995) How should we bootstrap allozyme data? *Heredity*
 74:445–447.

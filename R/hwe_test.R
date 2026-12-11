@@ -155,7 +155,7 @@
 ## locus's declared allele count), returns a compact, RENUMBERED version
 ## using only the alleles actually seen among typed individuals here --
 ## e.g. if only alleles 1 and 3 of a declared 3-allele locus are ever
-## observed in this particular group, they are relabelled 1 and 2 so the
+## observed in this particular group, they are relabeled 1 and 2 so the
 ## biallelic-vs-multiallelic decision below (and the exact-enum branch,
 ## which assumes alleles 1 and 2) is based on what is REALLY present in
 ## this group, not on how many alleles the VCF happened to declare -- the

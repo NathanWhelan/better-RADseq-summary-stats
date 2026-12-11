@@ -259,7 +259,7 @@ test_that("the short diversity summary keeps every row label with long popmap na
   }
 })
 
-test_that("summary(details = TRUE) of diversity_stats() is the full report, with labelled blocks", {
+test_that("summary(details = TRUE) of diversity_stats() is the full report, with labeled blocks", {
   res <- div_run("sim.allsnps.vcf.gz", sites = 1e6)
   out <- lines_of(res, details = TRUE)
   brief <- lines_of(res)
@@ -350,7 +350,7 @@ test_that("the full differentiation report leaves out the beta table when beta w
   expect_equal(sum(grepl("beta not computed \\(beta = FALSE\\)", out)), 1L)   # the reason, once
 })
 
-test_that("summary(details = TRUE) of differentiation_stats() has every column in labelled blocks", {
+test_that("summary(details = TRUE) of differentiation_stats() has every column in labeled blocks", {
   res <- dif_run("sim.haps.vcf.gz", beta = FALSE)
   out <- lines_of(res, details = TRUE)
   expect_gt(length(out), length(lines_of(res)))
@@ -425,7 +425,7 @@ test_that("the short pi summary mentions complete_sites, and keeps row labels wi
   expect_true(any(grepl("Sipsey_Fork_2019 - Cahaba_River_2020", out)))
 })
 
-test_that("summary(details = TRUE) of pi_allsites() has every column in labelled blocks", {
+test_that("summary(details = TRUE) of pi_allsites() has every column in labeled blocks", {
   res <- pi_cached()
   out <- lines_of(res, details = TRUE)
   expect_gt(length(out), length(lines_of(res)))
@@ -547,7 +547,7 @@ test_that("the short heterozygosity summary stays short with 5 populations (10 p
   expect_gte(sum(grepl("^ *p[1-5] - p[1-5] ", full)), 20L)
 })
 
-test_that("summary(details = TRUE) of het_between_pops() has every test column in labelled blocks", {
+test_that("summary(details = TRUE) of het_between_pops() has every test column in labeled blocks", {
   res <- het_run(popmap = lg("pm_three.tsv"))
   out <- lines_of(res, details = TRUE)
   expect_gt(length(out), length(lines_of(res)))
@@ -731,4 +731,218 @@ test_that("diversity_table() writes to CSV like a plain data frame", {
   plain <- table1; class(plain) <- "data.frame"; attr(plain, "caption") <- NULL
   utils::write.csv(plain, b, row.names = FALSE)
   expect_identical(readLines(a), readLines(b))
+})
+
+## ---- allele_turnover() --------------------------------------------------------
+
+turnover_run <- function(vcf, popmap = lg("popmap.tsv"), ...)
+  suppressMessages(allele_turnover(lg(vcf), popmap, g = 20, ...))
+
+test_that("the short allele turnover summary fits 80 columns and shows beta_sim, beta_sne and T", {
+  for (vcf in c("sim.haps.vcf.gz", "sim.allsnps.vcf.gz")) {
+    res <- turnover_run(vcf)
+    out <- lines_of(res)
+    expect_lte(max(nchar(out)), 80L, label = vcf)
+    ## short, though every run carries the checks on errors and on causes,
+    ## and WHAT TO REPORT names the package's own steps
+    expect_lt(length(out), 70L)
+    tab <- summary(res)$tables$results
+    expect_identical(names(tab), c("more alleles", "fewer alleles", "beta_sim", "beta_sne",
+                                   "T (%)"))
+    pw <- res$pairwise
+    expect_identical(tab[["T (%)"]], sprintf("%.1f", pw$T))
+    expect_identical(tab[["beta_sim"]], sprintf("%.3f", pw$beta_sim))
+    ## no uncertainty column: the published method has no SE, and the legend says so
+    expect_false(any(grepl("_lo|_hi|_se|\\(SE\\)", out)))
+    expect_true(grepl("No SE: Baselga (2010) and Diniz-Filho et al. (2012) give none",
+                      gsub(" +", " ", paste(out, collapse = " ")), fixed = TRUE))
+    expect_tables_on_screen(res, vcf)
+  }
+})
+
+test_that("the short allele turnover summary lists every check as ok, info or look", {
+  for (vcf in c("sim.haps.vcf.gz", "sim.allsnps.vcf.gz")) {
+    out <- lines_of(turnover_run(vcf))
+    from <- which(out == "CHECKS") + 1L
+    to <- which(grepl("^Not shown here", out)) - 2L
+    checks <- out[from:to]
+    tagged <- grepl("^  (ok|info|look) ", checks)
+    continued <- grepl("^        \\S", checks)
+    expect_true(all(tagged | continued), info = vcf)
+  }
+})
+
+test_that("the allele turnover summaries keep row labels with long names, and hold every pair", {
+  out <- lines_of(turnover_run("sim.haps.vcf.gz", popmap = long_popmap()))
+  expect_true(any(grepl("Sipsey_Fork_2019", out)))
+  expect_true(any(grepl("Cahaba_River_2020", out)))
+  expect_lte(max(nchar(out)), 80L)
+
+  pm <- readLines(lg("popmap.tsv"))
+  path <- tempfile(fileext = ".tsv")
+  writeLines(paste0(sub("\t.*", "", pm), "\tp", rep(1:6, length.out = length(pm))), path)
+  on.exit(unlink(path), add = TRUE)
+  res <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), path, g = 6))
+  expect_equal(nrow(res$pairwise), 15L)
+  expect_equal(nrow(summary(res)$tables$results), 15L)
+  out <- lines_of(res)
+  expect_equal(sum(grepl("^ *p[1-6] +p[1-6] ", out)), 10L)            # the screen shows 10
+  expect_true(any(grepl("first 10 of 15 pairs", out)))
+  ## lowest T first
+  t_pct <- summary(res)$tables$results[["T (%)"]]
+  expect_false(is.unsorted(as.numeric(t_pct), na.rm = TRUE))
+  ## print() shows the same first 10 pairs, in the same order
+  printed <- capture.output(print(res))
+  rows <- grep("^ *p[1-6] +p[1-6] ", printed, value = TRUE)
+  expect_length(rows, 10L)
+  first_pairs <- sub("^ *(p[1-6]) +(p[1-6]) .*", "\\1 \\2", rows)
+  tab <- summary(res)$tables$results
+  expect_identical(first_pairs, paste(tab[["more alleles"]], tab[["fewer alleles"]])[1:10])
+})
+
+test_that("summary(details = TRUE) of allele_turnover() has every column in labeled blocks", {
+  res <- turnover_run("sim.haps.vcf.gz")
+  old <- options(width = 80); on.exit(options(old), add = TRUE)
+  out <- capture.output(print(summary(res, details = TRUE)))
+  for (col in c("shared", "only_more", "only_fewer", "beta_sor", "beta_sim", "beta_sne",
+                "records", "loci"))
+    expect_true(any(grepl(paste0("\\b", col, "\\b"), out)), info = col)
+  expect_true(any(grepl("^FULL TABLE -- every column", out)))
+  expect_true(any(grepl("^ +pair +records +loci ", out)))
+  expect_true(any(grepl("^ +pair .* T$", out)))
+  expect_false(any(grepl("_se\\b", out)))
+  expect_true(any(grepl("HOW TO READ IT", out, fixed = TRUE)))
+  expect_true(any(grepl("popB > popA", out, fixed = TRUE)))
+  expect_identical(summary(res, details = TRUE)$tables, summary(res)$tables)
+})
+
+test_that("grouped allele turnover: header, group checks, 80 columns and the GROUPS block", {
+  pops <- read_popmap(lg("popmap.tsv"), verbose = FALSE)
+  pm <- list(A1 = pops$popA[1:5], A2 = pops$popA[6:10], A3 = pops$popA[11:15],
+             B1 = pops$popB[1:5], B2 = pops$popB[6:10])
+  eq <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                         group1 = c("A1", "A2", "A3"), group2 = c("B1", "B2"),
+                                         group_names = c("north", "south")))
+  out <- lines_of(eq)
+  expect_lte(max(nchar(out)), 80L)
+  expect_identical(out[1], "ALLELE TURNOVER: north (3 sites) vs south (2 sites)")
+  expect_identical(out[2], "  g = 10 per site, 1 site per group (haplotype VCF; SNP VCF recommended)")
+  expect_true(any(grepl("^RESULTS +the two groups$", out)))
+  expect_true(any(grepl("^  info  north: A1, A2, A3; south: B1, B2$", out)))
+  expect_true(any(grepl("^  info  each site cut to g = 10 gene copies, and each group to 1 site,", out)))
+  text <- paste(out, collapse = " ")
+  expect_true(grepl("1 site per group compares typical single sites.", gsub(" +", " ", text),
+                    fixed = TRUE))
+  ## with 1 site per group, differences among a group's own sites do not count
+  expect_false(any(grepl("how different a group's own sites are also counts", out)))
+  expect_true(any(grepl("^  info  the result describes these sites", out)))
+  expect_false(any(grepl("leaving out|drop_one", out)))
+  expect_true(grepl("The result describes the sites sampled", gsub(" +", " ", text), fixed = TRUE))
+  expect_true(any(grepl("^  (info|look)  the comparison uses [0-9,]+ of [0-9,]+ records", out)))
+  expect_false(any(grepl("sites pooled", out)))
+  expect_false(grepl("avoids this", text))
+  tab <- summary(eq)$tables$results
+  expect_identical(names(tab), c("sites", "fewer alleles", "beta_sim", "beta_sne", "T (%)"))
+  expect_identical(tab$sites, "1")
+  ## 2 sites per group: the whole smaller group, and its sites' differences count
+  eq2 <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                          group1 = c("A1", "A2", "A3"), group2 = c("B1", "B2"),
+                                          group_names = c("north", "south"), sites_per_group = 2))
+  out2 <- lines_of(eq2)
+  expect_lte(max(nchar(out2)), 80L)
+  expect_true(grepl("2 sites per group compares all of south with typical 2-site samples of north",
+                    gsub(" +", " ", paste(out2, collapse = " ")), fixed = TRUE))
+  expect_true(any(grepl("^  info  how different a group's own sites are also counts", out2)))
+
+  full <- capture.output(print(summary(eq, details = TRUE)))
+  expect_true(any(grepl("^GROUPS$", full)))
+  expect_true(any(grepl("^  north: +A1, A2, A3$", full)))
+  expect_true(any(grepl("HOW THE GROUPS WERE COMBINED. Each site was cut", full, fixed = TRUE)))
+  expect_true(any(grepl("^SITES ", full)))
+  expect_false(any(grepl("DROP ONE", full)))
+  expect_true(any(grepl("^ +1 site: (north > south|south > north)", full)))
+  expect_false(any(grepl("sites_more|combine =|values grow with g and", full)))
+  printed <- capture.output(print(eq))
+  expect_true(any(grepl("^  north \\(3 sites\\) vs south \\(2 sites\\)$", printed)))
+  expect_true(any(grepl("g = 10 gene copies per site, 1 site per group (Kalinowski 2004)",
+                        printed, fixed = TRUE)))
+
+  pooled <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                             group1 = c("A1", "A2", "A3"), group2 = "B1",
+                                             combine = "pool"))
+  out <- lines_of(pooled)
+  expect_lte(max(nchar(out)), 80L)
+  expect_identical(out[2], "  sites pooled, g = 10 per group (haplotype VCF; SNP VCF recommended)")
+  expect_true(any(grepl("^  look  sites pooled into one sample per group", out)))
+  expect_true(any(grepl("have 3 and 1 sites", out)))
+  expect_true(any(grepl("^  info  group1: A1, A2, A3; group2: B1; left out: B2$", out)))
+  expect_identical(summary(pooled)$tables$results$sites, "pooled")
+  full <- capture.output(print(summary(pooled, details = TRUE)))
+  expect_true(any(grepl("HOW THE GROUPS WERE COMBINED. The individuals", full, fixed = TRUE)))
+  expect_true(any(grepl("NOTE: pooled groups with different numbers of sites",
+                        capture.output(print(pooled)), fixed = TRUE)))
+  ## pooled groups of equal size: still look, because a group of more
+  ## different sites holds more alleles
+  same <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                           group1 = c("A1", "A2"), group2 = c("B1", "B2"),
+                                           combine = "pool"))
+  out <- lines_of(same)
+  expect_true(any(grepl("^  look  sites pooled into one sample per group", out)))
+  expect_true(any(grepl("differ more from each other", out)))
+  expect_false(any(grepl("have 2 and 2 sites", out)))
+  expect_true(any(grepl("NOTE: pooled groups -- pooling alone can lower T",
+                        capture.output(print(same)), fixed = TRUE)))
+  ## pooled single sites are the two sites themselves: info
+  single <- suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                             group1 = "A1", group2 = "B1",
+                                             combine = "pool"))
+  out <- lines_of(single)
+  expect_true(any(grepl("^  info  sites pooled into one sample per group", out)))
+  expect_false(any(grepl("^  look  sites pooled", out)))
+})
+
+test_that("print() of allele_turnover() fits 80 columns and suggests only what applies", {
+  pops <- read_popmap(lg("popmap.tsv"), verbose = FALSE)
+  pm <- list(A1 = pops$popA[1:5], A2 = pops$popA[6:10], A3 = pops$popA[11:15],
+             B1 = pops$popB[1:5], B2 = pops$popB[6:10])
+  runs <- list(
+    all = suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10)),
+    two = turnover_run("sim.allsnps.vcf.gz"),
+    equal = suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                             group1 = c("A1", "A2", "A3"),
+                                             group2 = c("B1", "B2"),
+                                             group_names = c("upstream_sites",
+                                                             "downstream_sites"))),
+    pooled = suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                              group1 = c("A1", "A2", "A3"), group2 = "B1",
+                                              combine = "pool")))
+  for (nm in names(runs)) {
+    printed <- capture.output(print(runs[[nm]]))
+    expect_lte(max(nchar(printed)), 80L, label = nm)
+  }
+  ## no SE, so nothing suggests comparing pairs with one
+  for (nm in names(runs)) expect_false(any(grepl("compare_|_se\\b", capture.output(print(runs[[nm]])))))
+  ## pooled: no sites-per-group column (it would be NA)
+  printed <- capture.output(print(runs$pooled))
+  expect_false(any(grepl("sites_per_group|\\bNA\\b", printed)))
+  expect_true(any(grepl("sites_per_group", capture.output(print(runs$equal)))))
+})
+
+test_that("grouped line under RESULTS: skipping sites warns of bias", {
+  pops <- read_popmap(lg("popmap.tsv"), verbose = FALSE)
+  pm <- list(A1 = pops$popA[1:5], A2 = pops$popA[6:10], A3 = pops$popA[11:15],
+             B1 = pops$popB[1:5], B2 = pops$popB[6:10])
+  run <- function(...) suppressMessages(allele_turnover(lg("sim.haps.vcf.gz"), pm, g = 10,
+                                                        group1 = c("A1", "A2", "A3"),
+                                                        group2 = c("B1", "B2"), ...))
+  required <- gsub(" +", " ", paste(lines_of(run()), collapse = " "))
+  expect_true(grepl("No SE: Baselga (2010) and Diniz-Filho et al. (2012) give none", required,
+                    fixed = TRUE))
+  expect_false(grepl("which can bias the result", required, fixed = TRUE))
+  for (how in c("equal_sites", "pool")) {
+    skipped <- gsub(" +", " ", paste(lines_of(run(require_all_sites = FALSE, combine = how)),
+                                     collapse = " "))
+    expect_true(grepl("Sites were skipped where they had no data, which can bias the result",
+                      skipped, fixed = TRUE), info = how)
+  }
 })

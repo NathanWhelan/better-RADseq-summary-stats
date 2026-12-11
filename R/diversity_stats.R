@@ -665,8 +665,9 @@ print.raddiv_diversity <- function(x, ...) {
 ## steps. Otherwise the filter came before the VCF was read (Stacks,
 ## vcftools, ...). Wording: .report_text$diversity_mac_advice.
 ##   filter_log  the result's settings$filter_log (NULL or a data frame)
-.mac_filter_advice <- function(filter_log) {
-  advice <- .report_text$diversity_mac_advice
+##   advice      the two sentences (in_r, elsewhere); allele_turnover()
+##               passes its own
+.mac_filter_advice <- function(filter_log, advice = .report_text$diversity_mac_advice) {
   in_r <- if (is.null(filter_log)) logical(0) else filter_log$filter %in% c("filter_mac", "filter_maf")
   if (!any(in_r)) return(advice$elsewhere)
   ## "min_mac = 3" -> "min_mac=3", so line wrapping cannot split the call

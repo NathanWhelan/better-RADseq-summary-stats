@@ -31,6 +31,46 @@ repository.
   `write_pairwise_table()` writes pairwise FST, D or beta as a square table
   for a paper, with the half below the diagonal, above it, or both filled.
   `stat = c("FST", "D")` puts FST below the diagonal and D above it.
+* `allele_turnover()`: how much of the difference between two
+  populations' alleles is turnover (each has alleles the other lacks), and
+  how much is one population having fewer alleles, mostly ones the other
+  also has? For every pair of populations, Baselga's (2010) beta_sor,
+  beta_sim (turnover) and beta_sne (nestedness-resultant dissimilarity),
+  and Diniz-Filho et al.'s (2012) turnover percentage T = 100 beta_sim /
+  beta_sor, on alleles rarefied to `g` gene copies (Kalinowski 2004;
+  Szpiech et al. 2008). Putting rarefied counts of SNP (or RAD-haplotype)
+  alleles into Baselga's formulas is the package's own step; the help page
+  lists every such step. As in those papers, there is no SE. beta_sne is not a measure of nestedness itself
+  (Almeida-Neto et al. 2012; Baselga 2012). A low T means one population
+  has fewer alleles, mostly ones the other also has: after a founder event,
+  but also after a long time at small size, heavy gene flow from a small
+  population that has lost rare alleles (it dilutes the rare alleles of the
+  population receiving it), gene flow bringing new alleles into the richer
+  one, or pooling groups; the help page and
+  `inst/sims/allele_turnover_founder.R` show each. A low T is consistent
+  with a founder event but does not show one; a high T argues only against
+  a recent founding by a few individuals with no gene flow since. Use the
+  SNP VCF, with every SNP of each RAD locus: a miscalled base or a wrong
+  phase makes a false haplotype. T is a ratio, so false haplotypes raise it
+  even when every population has the same error rate, while the difference
+  in rarefied allelic richness between two populations is hit much less
+  (part `errors` of the simulation: at 1% errors, a founder pair kept 57% of
+  its difference in T with haplotypes, 88% of its difference in rarefied
+  richness). So the haplotype VCF stays the recommendation for richness and
+  private alleles.
+  Errors that differ between populations (another sequencing batch, lower
+  depth) mislead both: the noisier population looks richer (part
+  `uneven`). A haplotype VCF still runs, and the run, `print()` and
+  `summary()` say the SNP VCF is recommended.
+* `allele_turnover(group1 = , group2 = )` compares two groups of sites
+  (popmap populations) instead of every pair. By default each site is cut
+  to `g` gene copies and each group to the same number of sites
+  (Kalinowski 2004): one number, `sites_per_group`, 1 by default as in
+  Kalinowski's example. Pooling alone makes a group with more sites look
+  richer: in the simulations, 3 pooled sites against 1 like them gave
+  T = 70, against 98–99 with 1 site per group. A record is used only where
+  every site has data (`require_all_sites`). The result describes the
+  sites sampled. `combine = "pool"` pools the individuals instead.
 * `pi_allsites()`: nucleotide diversity (`pi_nc` and pixy's `pi`), dxy and
   net divergence from an all-sites VCF.
 * `isolation_by_distance()`: do populations farther apart differ more? A
